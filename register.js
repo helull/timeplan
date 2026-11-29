@@ -63,7 +63,7 @@ export async function showRegister() {
                 <style>
                 #registerScreen .reg-groups{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,3vw,20px);margin:12px 0}
                 #registerScreen .reg-column{display:flex;flex-direction:column;align-items:center;gap:5px}
-                #registerScreen .reg-column button,#registerScreen .reg-classes button{width:auto;min-width:0;max-width:100%;margin:0;padding:8px 10px;min-height:38px;font-size:14px;white-space:nowrap;box-shadow:none}
+                #registerScreen .reg-column button,#registerScreen .reg-classes button{width:auto;min-width:0;max-width:100%;margin:0;padding:8px 10px;height:38px;box-sizing:border-box;min-height:38px;font-size:14px;white-space:nowrap;box-shadow:none}
                 #registerScreen .reg-column svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.7}
                 #registerScreen .reg-classes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
                 #registerScreen button[aria-pressed="true"]{outline:2px solid #2563eb;outline-offset:2px}
@@ -72,13 +72,15 @@ export async function showRegister() {
                 <select id="classSelect" hidden style="display:none"></select>
                 <div class="reg-groups">
                   <div class="reg-column"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg><b>SSP</b><button data-group="0" type="button">VG1 SSP</button><button data-group="1" type="button">VG2 SSP</button><button data-group="2" type="button">VG3 SSP</button></div>
+                  <div class="reg-column"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><b>IB</b><span aria-hidden="true" style="height:38px"></span><button data-group="6" type="button">IB2</button><button data-group="7" type="button">IB3</button></div>
                   <div class="reg-column"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l7 7-4 4-3-3-9 10-3-3 10-9-3-3z"/></svg><b>YF</b><button data-group="3" type="button">VG1 YF</button><button data-group="4" type="button">VG2 YF</button></div>
-                  <div class="reg-column"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h14v13H10M12 7h6M12 11h4M2 22v-6q0-4 4-4t4 4v6M6 16v6"/><circle cx="6" cy="7" r="3"/></svg><b>Lærer</b><button id="teacherLoginButton" type="button">Logg inn</button></div>
+
                 </div>
                 <div id="regOther" class="reg-classes"></div>
                 <div id="regClasses" class="reg-classes"></div>
                 <div id="regSelected" role="status" style="text-align:center;font-size:14px"></div>
                 <button id="startButton" disabled>Fortsett</button>
+                <div style="border-top:1px solid #cbd5e1;margin:16px 0 0;padding-top:12px;text-align:center"><button id="teacherLoginButton" type="button" style="width:auto;min-width:0;margin:0;padding:8px 14px;font-size:14px;box-shadow:none">Lærerinnlogging</button></div>
 
             </div>
 
@@ -120,7 +122,7 @@ export async function showRegister() {
         );
 
     classSelect.selectedIndex = -1;
-    const groupOf = id => /^[123]ST/i.test(id) ? Number(id[0])-1 : /^[12]/.test(id) ? Number(id[0])+2 : 5;
+    const groupOf = id => /^(2IB|IB2)/i.test(id) ? 6 : /^(3IB|IB3)/i.test(id) ? 7 : /^3PBA$/i.test(id) ? 2 : /^[123]ST/i.test(id) ? Number(id[0])-1 : /^[12]/.test(id) ? Number(id[0])+2 : 5;
     const groups = [...document.querySelectorAll("#registerScreen [data-group]")];
     if (classes.some(c => groupOf(String(c.id)) === 5)) {
         const other = document.createElement("button");
