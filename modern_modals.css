@@ -131,8 +131,7 @@ html body #oneNoteEditor button[data-close] {
   font-size:18px !important; font-weight:400 !important; line-height:1 !important;
   box-shadow:none !important; cursor:pointer;
 }
-html body #closeHomeworkViewer,
-html body #closeTeacherHomeworkViewer { font-size:0 !important; }
+
 html body .modal .modal-card button.modal-close-icon:hover,
 html body .modal .modal-card #proveplanClose:hover,
 html body #closeHomeworkViewer:hover,
