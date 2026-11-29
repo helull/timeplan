@@ -1234,10 +1234,10 @@ blockPinStyle.textContent = `
 .lesson .subject-with-block-pin .block-subject-text {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .lesson .subject-with-block-pin .block-exam-pin {flex:0 0 auto!important;}
 #blockExamPinViewer .modal-card {display:flex;flex-direction:column;box-sizing:border-box;width:min(360px,94vw);max-height:90vh;overflow:hidden;}
-#blockExamPinViewer .block-pin-header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;}
+#blockExamPinViewer .block-pin-header {display:flex;position:relative;align-items:flex-start;justify-content:flex-start;gap:0;flex:none;padding:0 36px 0 0!important;margin:0!important;min-height:0!important;}
 #blockExamPinViewer .block-pin-header h3 {display:block!important;margin:0!important;font-size:16px;line-height:1.2;}
-#blockExamPinViewer .block-pin-header button {width:32px!important;min-width:32px;height:32px;padding:0!important;margin:0!important;flex:none;}
-#blockExamPinViewer ul {min-height:0;overflow-y:auto;margin:8px 0;padding-left:24px;}
+#blockExamPinViewer .block-pin-header button {position:absolute!important;top:0;right:0;width:32px!important;min-width:32px;height:32px;padding:0!important;margin:0!important;flex:none;}
+#blockExamPinViewer ul {min-height:0;overflow-y:auto;margin:8px 0;padding-left:24px;padding-right:36px;}
 .lesson .block-exam-pin {position:static!important;display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 0 0 4px!important;pointer-events:auto!important;cursor:pointer;font-size:10px!important;line-height:14px;padding:2px 1px!important;border:0!important;border-radius:0;background:transparent!important;color:inherit!important;box-shadow:none!important;min-height:18px;width:auto!important;white-space:nowrap;}
 .lesson .block-exam-pin .block-pin-info{font-size:11px;line-height:1;}
 .lesson .block-exam-pin:active{opacity:.65;}
