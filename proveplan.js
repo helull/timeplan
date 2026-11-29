@@ -59,6 +59,8 @@ function courseMatchesExam(exam, course) {
 function makeCells(weeks, schedule, examMap, blockExams, tentamens, grade, personalHomework = {}, courseMap = new Map()) {
     const lessons = schedule.lessons ?? [];
     const classId = localStorage.getItem('classId') || '';
+    const teacherView = isTeacher();
+    const upperSsp = /^(?:[23]ST)/i.test(classId.trim());
     const excludeEfp = /^(?:1B|2B|2I|3I|2R|2T)/i.test(String(classId).trim());
     const output = [];
 
@@ -92,14 +94,26 @@ function makeCells(weeks, schedule, examMap, blockExams, tentamens, grade, perso
                 /blokk/i.test(String(lesson.roomName ?? ''))
             );
             for (const lesson of blockLessons) {
-            const matching = blockExams.filter(e => Number(e.week) === week && Number(e.day) === day && e.grade === grade && String(e.examTime) === String(lesson.start));
-            for (const exam of applicableBlockExams(matching, courseMap.get(`${grade}_${day}_${lesson.start}`)?.id)) {
+            const matching = blockExams.filter(e => !(teacherView && /^2(?!ST)/i.test(classId.trim())) && Number(e.week) === week && Number(e.day) === day && e.grade === grade && String(e.examTime) === String(lesson.start));
+            for (const exam of (teacherView ? matching : applicableBlockExams(matching, courseMap.get(`${grade}_${day}_${lesson.start}`)?.id))) {
                 if (Number(exam.week) !== week ||
                     Number(exam.day) !== day ||
                     exam.grade !== grade ||
                     !blockLessons.some(lesson => String(lesson.start) === String(exam.examTime))) continue;
                 add(exam.title || 'Blokkprøve', exam.teacher);
             }}
+
+            // Lærere på VG2/VG3 SSP ser også trinnets etablerte blokkprøver
+            // når klasseplanens blokkstart ikke samsvarer med prøvens start.
+            if (teacherView && upperSsp) {
+                for (const exam of blockExams) {
+                    if (exam.teacher === true && exam.blockCourseId &&
+                        exam.grade === grade && Number(exam.week) === week &&
+                        Number(exam.day) === day) {
+                        add(exam.title || 'Blokkprøve', true);
+                    }
+                }
+            }
 
             for (const t of (excludeEfp ? [] : tentamens)) {
                 if (Number(t.week) !== week ||
@@ -133,7 +147,7 @@ export async function openProveplan() {
         <div class="proveplan-scroll" id="proveplanBody">Henter prøver …</div>
     </section>`;
     document.body.appendChild(modal);
-    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js?v=11').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
+    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js?v=12').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
     let cleanup=()=>{};const close = () => {cleanup();modal.remove();};
     modal.querySelector('#proveplanClose').addEventListener('click', close);
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
