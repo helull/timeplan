@@ -1233,7 +1233,7 @@ blockPinStyle.textContent = `
 .lesson .subject.subject-with-block-pin {display:flex!important;align-items:center;justify-content:flex-start;min-width:0;overflow:visible!important;}
 .lesson .subject-with-block-pin .block-subject-text {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .lesson .subject-with-block-pin .block-exam-pin {flex:0 0 auto!important;}
-#blockExamPinViewer .modal-card {display:flex;flex-direction:column;box-sizing:border-box;width:min(360px,94vw);max-height:90vh;overflow:hidden;}
+#blockExamPinViewer .modal-card {padding-top:8px!important;display:flex;flex-direction:column;box-sizing:border-box;width:min(360px,94vw);max-height:90vh;overflow:hidden;}
 #blockExamPinViewer .block-pin-header {display:flex;position:relative;align-items:flex-start;justify-content:flex-start;gap:0;flex:none;padding:0 36px 0 0!important;margin:0!important;min-height:0!important;}
 #blockExamPinViewer .block-pin-header h3 {display:block!important;margin:0!important;font-size:16px;line-height:1.2;}
 #blockExamPinViewer .block-pin-header button {position:absolute!important;top:0;right:0;width:32px!important;min-width:32px;height:32px;padding:0!important;margin:0!important;flex:none;}
