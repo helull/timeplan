@@ -25,7 +25,7 @@ export async function redeemStudentPairing() {
             const data=p.data();
             if(Date.now()>=data.createdAt.toMillis()+30000) throw Error("QR-koden har utløpt. Den er kun gyldig i 30 sekunder.");
             if(data.claimedBy) throw Error("QR-koden er allerede brukt.");
-            if(l.exists()||own.exists()) throw Error("Denne enheten har allerede en elevprofil. Ingen data er endret.");
+            if(l.exists()||own.exists()) throw Error("Denne enheten har allerede en elevprofil. Ingen data er endret.\n\nHvis du vil koble denne enheten til elevprofilen på den andre enheten, må du først logge ut på denne enheten. Deretter skanner du en ny QR-kode.");
             tx.update(invite,{claimedBy:user.uid});
             tx.set(link,{studentId:data.studentId,token:match[1]});
         });
