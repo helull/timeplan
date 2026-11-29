@@ -1041,6 +1041,16 @@ function openHomeworkViewer(
 
 }
 
+// Compact teacher homework icons always open the full homework viewer.
+// Capture before an invisible preview link can navigate.
+document.addEventListener("click", event => {
+    const preview = event.target.closest?.(".presis-preview .lesson.precise-small .teacher-homework-preview");
+    if (!preview || matchMedia("(orientation:landscape) and (max-width:900px)").matches) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openTeacherHomeworkViewer(preview.dataset.homework, preview.closest(".lesson"));
+}, true);
+
 function openTeacherHomeworkViewer(
     text, lessonCard = null
 ) {
