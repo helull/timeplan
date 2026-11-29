@@ -141,7 +141,13 @@ export async function showRegister() {
             classSelect.selectedIndex = -1; startButton.disabled = true; selected.textContent = "";
             classButtons.replaceChildren();
             if (activeGroup === null) return;
-            const matches = classes.filter(c => groupOf(String(c.id)) === activeGroup);
+            const matches = classes.filter(c => groupOf(String(c.id)) === activeGroup).sort((a,b) => String(a.name || a.id).localeCompare(String(b.name || b.id), "en", {numeric:true}));
+            if ((activeGroup === 6 || activeGroup === 7) && matches.length === 1) {
+                classSelect.value = matches[0].id;
+                selected.textContent = "Valgt klasse: " + matches[0].name;
+                startButton.disabled = false;
+                return;
+            }
             if (!matches.length) { classButtons.textContent = "Ingen klasser"; return; }
             for (const item of matches) {
                 const choice = document.createElement("button");
