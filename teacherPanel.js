@@ -264,6 +264,7 @@ export async function openAdminPanel() {
                     Administrasjon - ${teacher}  -  (${displayedSchedule})
                 </h2>
                 
+                ${isTeacher() && matchMedia("(pointer:fine)").matches ? '<button id="openVurderingstrykkAdmin">Vurderingstrykk · 3D</button>' : ""}
                 <button id="openProveplanAdmin" data-admin-menu-only style="display:${isAdmin() ? "" : "none"}">Prøveplan</button>
                 <button id="adminToggleTeacherNames" data-admin-menu-only style="display:${isAdmin() ? "" : "none"}">Vis/skjul lærer</button>
                 <button id="adminToggleRooms" data-admin-menu-only style="display:${isAdmin() ? "" : "none"}">Vis/skjul rom</button>
@@ -327,6 +328,7 @@ export async function openAdminPanel() {
         openChangeClassModal
     );
     
+    document.getElementById("openVurderingstrykkAdmin")?.addEventListener("click",()=>import('./vurderingstrykk.js').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
     document
         .getElementById("openProveplanAdmin")
         ?.addEventListener("click", openProveplan);
