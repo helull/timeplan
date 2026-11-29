@@ -2,6 +2,7 @@
 document.documentElement.classList.add("presis-preview");
 const css=document.createElement("style");
 css.textContent=`
+.presis-preview .weeks{height:100vh;height:100dvh}
 .presis-preview .day{position:relative;overflow:hidden!important;isolation:isolate}
 .presis-preview .day>.late-start,.presis-preview .day>.lunch-break,.presis-preview .day>.teacher-late-start-space,.presis-preview .day>.teacher-free-gap{display:none!important}
 .presis-preview .day>.lesson[data-precise]{position:absolute!important;left:5px;right:5px;top:var(--pt)!important;height:var(--ph)!important;min-height:0!important;max-height:none!important;margin:0!important;padding:3px 5px!important;border-radius:8px!important;box-shadow:none!important;overflow:hidden;z-index:2;background:var(--pc)!important;display:flex;flex-direction:column;gap:1px}
@@ -138,4 +139,13 @@ function layout(){
 }
 let queued=false;function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;layout()})}
 new MutationObserver(queue).observe(document.querySelector(".weeks"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
-window.addEventListener("resize",queue);setInterval(queue,60000);queue();
+window.addEventListener("resize",queue);
+window.visualViewport?.addEventListener("resize",queue);
+window.addEventListener("pageshow",queue);
+window.addEventListener("load",queue);
+document.fonts?.ready.then(queue);
+if(typeof ResizeObserver!=="undefined"){
+ const observer=new ResizeObserver(queue);
+ observer.observe(document.querySelector(".weeks"));
+}
+setInterval(queue,60000);queue();
