@@ -351,6 +351,7 @@ export async function saveBlockExam(
 
     if (isTeacher() && !blockCourseId) return false;
     const blockExamData = {
+        ...(!isTeacher() ? {studentId: await resolveStudentId()} : {}),
         blockCourseId,
         lessonId, week, day, grade, title,
         teacher: isTeacher(),
