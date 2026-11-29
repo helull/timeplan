@@ -111,3 +111,38 @@
   .modal .modal-card button.modal-close-icon,
   .modal .modal-card #proveplanClose { top:6px; right:7px; }
 }
+
+
+/* Felles visuelt uttrykk for lukkekryss. Beholder eksisterende plassering og hendelser. */
+html body .modal .modal-card button.modal-close-icon,
+html body .modal .modal-card #proveplanClose,
+html body #closeHomeworkViewer,
+html body #closeTeacherHomeworkViewer,
+html body #timeplanInfoModal .timeplan-info-card #timeplanInfoClose,
+html body #blockExamPinViewer .block-pin-header button[aria-label="Lukk"],
+html body #oneNoteEditor button[data-close] {
+  box-sizing:border-box !important;
+  width:32px !important; min-width:32px !important;
+  height:32px !important; min-height:32px !important;
+  padding:0 !important;
+  display:grid !important; place-items:center !important;
+  border:1px solid #2563eb !important; border-radius:10px !important;
+  background:#2563eb !important; color:#fff !important;
+  font-size:18px !important; font-weight:400 !important; line-height:1 !important;
+  box-shadow:none !important; cursor:pointer;
+}
+html body #closeHomeworkViewer,
+html body #closeTeacherHomeworkViewer { font-size:0 !important; }
+html body .modal .modal-card button.modal-close-icon:hover,
+html body .modal .modal-card #proveplanClose:hover,
+html body #closeHomeworkViewer:hover,
+html body #closeTeacherHomeworkViewer:hover,
+html body #timeplanInfoModal .timeplan-info-card #timeplanInfoClose:hover,
+html body #blockExamPinViewer .block-pin-header button[aria-label="Lukk"]:hover,
+html body #oneNoteEditor button[data-close]:hover {
+  background:#1d4ed8 !important; color:#fff !important;
+}
+html body #oneNoteEditor button[data-close]:focus-visible,
+html body #timeplanInfoClose:focus-visible {
+  outline:3px solid #93c5fd !important; outline-offset:2px;
+}
