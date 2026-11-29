@@ -124,7 +124,7 @@ export async function openHomeworkModal(
     null;
    
     var teacherMode = isTeacher();
-    const progressMode = localStorage.getItem("progressImportMode");
+
 
     const isBlockSubject = subject?.toUpperCase().includes("BLOKK");
     const isBlockRoom = roomName?.toUpperCase().includes("BLOKK");
@@ -345,8 +345,7 @@ ${teacherHomeworkText}
         Lagre lærerlekse
 
     </button>
-    <button id="editOneNoteLink" type="button" ${((isBlockSubject || isBlockRoom) && !blockCourse?.id) ? "disabled" : ""}>OneNote-lenke</button>
-    ${["standard","advanced"].includes(progressMode) ? `<button id="importProgressPlan" type="button" ${((isBlockSubject || isBlockRoom) && !blockCourse?.id) ? "disabled title=\"Opprett blokkfaget først\"" : ""}>${progressMode === "advanced" ? "Importer fremdriftsplan (avansert)" : "Importer fremdriftsplan"}</button>` : ""}
+    <button id="editOneNoteLink" type="button">Fremdriftsplan</button>
 ${
     canCreateBlockCourse
     ?
@@ -630,11 +629,18 @@ document
         const scope = {classId, subject, blockCourseId:blockCourse?.id || null};
         const dialog=document.createElement("dialog");
         dialog.id="oneNoteEditor";
-        dialog.style.cssText="width:min(90vw,480px);box-sizing:border-box;border:0;border-radius:12px;padding:20px";
-        dialog.innerHTML='<h2>OneNote-lenke</h2><p>Valgfritt. Elevene kan åpne lenken fra fremdriftsplanen. Kontroller at elevene har tilgang i OneNote.</p><label for="oneNoteUrl">Lenke</label><input id="oneNoteUrl" type="url" placeholder="https://…" style="width:100%;box-sizing:border-box"><p role="status"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" data-test>Test lenke</button><button type="button" data-save>Lagre</button><button type="button" data-remove>Fjern lenke</button><button type="button" data-close>Lukk</button></div>';
+        dialog.style.cssText="position:fixed;inset:0;margin:auto;width:min(94vw,520px);max-height:90vh;overflow:auto;box-sizing:border-box;border:1px solid #dbe4f0;border-radius:18px;padding:16px;background:#f9fbff;color:#17243b;box-shadow:0 18px 55px #1e325533";
+        dialog.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0">Fremdriftsplan</h2><button type="button" data-close aria-label="Lukk" style="margin:0;padding:4px 10px">✕</button></div><p>Har du laget en fremdriftsplan for faget i OneNote? Legg inn lenken her, slik at elevene enkelt kan åpne planen fra timeplanen sin.</p><label for="oneNoteUrl">OneNote-lenke</label><input id="oneNoteUrl" type="url" placeholder="https://…" style="width:100%;box-sizing:border-box"><p role="status" style="margin:4px 0"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" data-test>Test lenke</button><button type="button" data-save>Lagre lenke</button><button type="button" data-remove>Fjern lenke</button></div><p style="font-size:12px;color:#64748b">Husk at elevene må ha tilgang til planen i OneNote.</p><section data-extra hidden><hr><h3>Importer fremdriftsplan</h3><p>Du kan også importere en fremdriftsplan fra Word, Excel eller tekst. Da vises planlagt undervisning direkte i elevenes timeplan.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><label><input type="radio" name="planImportChoice" value="standard" checked> Standard</label><label><input type="radio" name="planImportChoice" value="advanced"> Avansert</label></div><p style="font-size:12px">Standard passer enkle tabeller. Avansert passer flere overskriftsrader og kolonner per økt. Kopier tabellen og lim den inn i importvinduet.</p><button type="button" data-import>Importer fremdriftsplan</button><p style="font-size:12px;color:#64748b">En importert plan oppdateres ikke automatisk når du endrer originaldokumentet.</p></section><div style="text-align:right"><button type="button" data-more aria-expanded="false" style="background:transparent;color:#475569;border:0;box-shadow:none;margin:0;padding:4px 8px">… mer ⌄</button></div>';
+        const extra=dialog.querySelector("[data-extra]"), more=dialog.querySelector("[data-more]");
+        more.onclick=()=>{extra.hidden=!extra.hidden;more.setAttribute("aria-expanded",String(!extra.hidden));more.textContent=extra.hidden?"… mer ⌄":"… mindre ⌃";};
+        dialog.querySelector("[data-import]").onclick=()=>{
+            const advanced=dialog.querySelector('input[name="planImportChoice"]:checked').value==="advanced";
+            dialog.close();
+            openProgressPlanImport({teacherId,classId,subject,blockCourse,advanced});
+        };
         document.body.append(dialog);
         dialog.addEventListener("close",()=>dialog.remove());
-        const input=dialog.querySelector("input"),status=dialog.querySelector('[role="status"]');
+        const input=dialog.querySelector("#oneNoteUrl"),status=dialog.querySelector('[role="status"]');
         const save=dialog.querySelector("[data-save]"),remove=dialog.querySelector("[data-remove]"),test=dialog.querySelector("[data-test]");
         const busy=value=>{input.disabled=save.disabled=remove.disabled=test.disabled=value;};
         dialog.querySelector("[data-close]").onclick=()=>dialog.close();
@@ -650,9 +656,6 @@ document
         }
         save.onclick=()=>store(input.value.trim());
         remove.onclick=()=>{if(confirm("Fjerne OneNote-lenken?"))store("");};
-    });
-    document.getElementById("importProgressPlan")?.addEventListener("click", () => {
-        openProgressPlanImport({teacherId, classId, subject, blockCourse, advanced: progressMode === "advanced"});
     });
 
     document
