@@ -670,15 +670,7 @@ if (teacherLessonData) {
  ${
     isBlockExam && applicableBlockExams.some(exam => !exam.blockCourseId)
     ? `
-        <div class="exam-title">
-            ${
-                applicableBlockExams
-                    .map(
-                        exam => escapeHtml(exam.title || "Blokkprøve")
-                    )
-                    .join("<br>")
-            }
-        </div>
+        <button type="button" class="block-exam-pin" aria-label="Vis registrerte blokkprøver" data-exams="${escapeHtml(JSON.stringify(applicableBlockExams.filter(exam => !exam.blockCourseId).map(exam => exam.title || "Blokkprøve")))}">📌${applicableBlockExams.length > 1 ? " "+applicableBlockExams.length : ""}</button>
       `
     : ""
 }
@@ -1235,3 +1227,24 @@ export function updateHomeworkCard(change, examMap = {}) {
         }
     }
 }
+
+const blockPinStyle = document.createElement("style");
+blockPinStyle.textContent = `
+.lesson .block-exam-pin {position:absolute;left:5px;bottom:3px;z-index:8;pointer-events:auto!important;cursor:pointer;font-size:12px;line-height:16px;padding:0 3px;border:0;border-radius:4px;background:#fff3c2;color:#795000;min-height:16px;width:auto;}
+@media(orientation:landscape) and (max-width:900px){.lesson .block-exam-pin{font-size:10px;line-height:13px;min-height:13px;left:2px;bottom:2px;}}
+`;
+document.head.appendChild(blockPinStyle);
+document.addEventListener("click", event => {
+    const pin = event.target.closest?.(".block-exam-pin");
+    if (!pin) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (document.getElementById("blockExamPinViewer")) return;
+    const titles = JSON.parse(pin.dataset.exams);
+    const modal = document.createElement("div");
+    modal.id = "blockExamPinViewer";
+    modal.className = "modal";
+    modal.innerHTML = '<div class="modal-card" style="max-width:360px"><h3>Registrerte blokkprøver</h3><ul style="max-height:45vh;overflow:auto">'+titles.map(title=>'<li>'+escapeHtml(title)+'</li>').join("")+'</ul><button type="button">Lukk</button></div>';
+    modal.querySelector("button").onclick = () => modal.remove();
+    document.body.appendChild(modal);
+}, true);
