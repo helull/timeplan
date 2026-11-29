@@ -88,7 +88,7 @@
 .modal .modal-card { position:relative; padding-top:clamp(44px, 5vw, 54px); }
 .modal .modal-card > h2:first-child { margin-top:-29px; padding-right:45px; min-height:26px; }
 .modal .modal-card > .proveplan-header:first-child { margin-top:-29px; padding-right:0; }
-.modal .modal-card button.modal-close-icon,
+.modal :is(.modal-card,.homework-viewer-card) button.modal-close-icon,
 .modal .modal-card #proveplanClose {
   position:absolute !important; top:10px; right:10px;
   width:30px !important; height:30px !important; min-height:30px !important;
@@ -100,21 +100,21 @@
   box-shadow:none !important; transform:none !important;
   cursor:pointer; z-index:5;
 }
-.modal .modal-card button.modal-close-icon:hover,
+.modal :is(.modal-card,.homework-viewer-card) button.modal-close-icon:hover,
 .modal .modal-card #proveplanClose:hover { background:#e2e8f0 !important; color:#0f172a !important; }
-.modal .modal-card button.modal-close-icon:focus-visible,
+.modal :is(.modal-card,.homework-viewer-card) button.modal-close-icon:focus-visible,
 .modal .modal-card #proveplanClose:focus-visible { outline:3px solid #93c5fd !important; outline-offset:2px; }
 @media (orientation:landscape) and (max-height:550px) {
   .modal .modal-card { padding-top:40px; }
   .modal .modal-card > h2:first-child,
   .modal .modal-card > .proveplan-header:first-child { margin-top:-27px; }
-  .modal .modal-card button.modal-close-icon,
+  .modal :is(.modal-card,.homework-viewer-card) button.modal-close-icon,
   .modal .modal-card #proveplanClose { top:6px; right:7px; }
 }
 
 
 /* Felles visuelt uttrykk for lukkekryss. Beholder eksisterende plassering og hendelser. */
-html body .modal .modal-card button.modal-close-icon,
+html body .modal :is(.modal-card,.homework-viewer-card) button.modal-close-icon,
 html body .modal .modal-card #proveplanClose,
 html body #closeHomeworkViewer,
 html body #closeTeacherHomeworkViewer,
@@ -132,7 +132,7 @@ html body #oneNoteEditor button[data-close] {
   box-shadow:none !important; cursor:pointer;
 }
 
-html body .modal .modal-card button.modal-close-icon:hover,
+html body .modal :is(.modal-card,.homework-viewer-card) button.modal-close-icon:hover,
 html body .modal .modal-card #proveplanClose:hover,
 html body #closeHomeworkViewer:hover,
 html body #closeTeacherHomeworkViewer:hover,
