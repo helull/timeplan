@@ -215,6 +215,10 @@ export async function openHomeworkModal(
     
     const blockSession = !!(isBlockSubject || isBlockRoom || sourceBlockCourseId);
     const examCourse = teacherMode ? blockCourse : savedBlockCourse;
+    const teacherBlockMissing = teacherMode && blockSession && !blockCourse?.id;
+    const yellowHomeworkLabel = String(blockSession && examCourse?.subject ? examCourse.subject : classId)
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+
     const scopedExams = blockSession ? (await loadBlockExams(week, weekday, startTime, classId)).filter(e => (e.blockCourseId || null) === (examCourse?.id || null)) : [];
     let examEnabled = blockSession ? scopedExams.length > 0 : examInfo.exam;
 
@@ -279,7 +283,7 @@ const blockCourseHtml = (!teacherMode && availableBlockCourses.length > 0)
     ?
     `
     ${
-        teacherHomeworkText
+        teacherHomeworkText && !teacherBlockMissing
         ?
         `
         <div
@@ -288,7 +292,7 @@ const blockCourseHtml = (!teacherMode && availableBlockCourses.length > 0)
             <div
                 class="teacher-homework-title">
 
-                📚 Lekse til i dag (${classId})
+                📚 Lekse til i dag (${yellowHomeworkLabel})
 
             </div>
 
@@ -321,7 +325,7 @@ ${!teacherMode ? `${blockCourseHtml}
     ""
 }
 ${
-    teacherMode
+    teacherMode && !teacherBlockMissing
     ?
     `
     <h3>
@@ -374,6 +378,7 @@ ${
 }
                 
 
+                ${teacherBlockMissing ? '<button id="createBlockCourse">Etabler fag i denne blokka</button>' : `
                 <button
                     id="saveHomework"
                     ${isTeacher() ? "disabled" : ""}>
@@ -391,7 +396,7 @@ ${
 
                     Prøve denne timen
 
-                </button>
+                </button>` }
 
                 ${
                     isAdmin()
@@ -445,7 +450,7 @@ ${
 
     
     if (!teacherMode && teacherHomeworkText) window.dispatchEvent(new CustomEvent("teacher-homework:read", {detail:{classId,lessonId,week,weekday,startTime,text:teacherHomeworkText}}));
-    attachPlanToModal(document.getElementById("homeworkModal"), {classId,subject,lessonId,week:Number(week),weekday:Number(weekday),startTime,blockCourseId:(teacherMode ? blockCourse?.id : savedBlockCourse?.id) || null}, teacherHomeworkText);
+    if (!teacherBlockMissing) attachPlanToModal(document.getElementById("homeworkModal"), {classId,subject,lessonId,week:Number(week),weekday:Number(weekday),startTime,blockCourseId:(teacherMode ? blockCourse?.id : savedBlockCourse?.id) || null}, teacherHomeworkText);
 
     const blockCourseSelect = document.getElementById("blockCourseSelect");
     blockCourseSelect?.addEventListener("change", async () => {
@@ -1760,6 +1765,8 @@ if (
     alert(
         "Blokkfag oppdatert"
     );
+    document.getElementById("homeworkModal")?.remove();
+    location.reload();
 
 }
 else {
@@ -1778,6 +1785,8 @@ else {
     alert(
         "Blokkfag opprettet"
     );
+    document.getElementById("homeworkModal")?.remove();
+    location.reload();
 
 }
 
@@ -1833,6 +1842,8 @@ else {
         alert(
             "Blokkfag slettet"
         );
+    document.getElementById("homeworkModal")?.remove();
+    location.reload();
 
         document
         .getElementById(
