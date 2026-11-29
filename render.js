@@ -642,7 +642,13 @@ if (teacherLessonData) {
                                 <div class="lesson-top">
 
                                  <div class="subject">
-                                    ${teacherView ? `<span class="teacher-subject-name">${escapeHtml(displaySubject)}</span><span class="teacher-class-label">${lesson.blockCourseId ? "Blokk" : escapeHtml(lessonClassId)}</span>` : escapeHtml(displaySubject)}
+                                    ${teacherView ? `<span class="teacher-subject-name">${escapeHtml(displaySubject)}</span><span class="teacher-class-label">${lesson.blockCourseId ? "Blokk" : escapeHtml(lessonClassId)}</span>` : escapeHtml(displaySubject)}${
+    isBlockExam && applicableBlockExams.some(exam => !exam.blockCourseId)
+    ? `
+        <button type="button" class="block-exam-pin" title="Vis blokkprøver" aria-label="Vis registrerte blokkprøver" data-exams="${escapeHtml(JSON.stringify(applicableBlockExams.filter(exam => !exam.blockCourseId).map(exam => exam.title || "Blokkprøve")))}">📌${applicableBlockExams.length > 1 ? " "+applicableBlockExams.length : ""}<span class="block-pin-info" aria-hidden="true">ⓘ</span></button>
+      `
+    : ""
+}
                                 </div>
 
                                     <div class="time">
@@ -667,13 +673,7 @@ if (teacherLessonData) {
                                 </div>
 
 
- ${
-    isBlockExam && applicableBlockExams.some(exam => !exam.blockCourseId)
-    ? `
-        <button type="button" class="block-exam-pin" aria-label="Vis registrerte blokkprøver" data-exams="${escapeHtml(JSON.stringify(applicableBlockExams.filter(exam => !exam.blockCourseId).map(exam => exam.title || "Blokkprøve")))}">📌${applicableBlockExams.length > 1 ? " "+applicableBlockExams.length : ""}</button>
-      `
-    : ""
-}
+ 
 
 
                                 <button
@@ -1230,8 +1230,10 @@ export function updateHomeworkCard(change, examMap = {}) {
 
 const blockPinStyle = document.createElement("style");
 blockPinStyle.textContent = `
-.lesson .block-exam-pin {position:absolute;left:5px;bottom:3px;z-index:8;pointer-events:auto!important;cursor:pointer;font-size:12px;line-height:16px;padding:0 3px;border:0;border-radius:4px;background:#fff3c2;color:#795000;min-height:16px;width:auto;}
-@media(orientation:landscape) and (max-width:900px){.lesson .block-exam-pin{font-size:10px;line-height:13px;min-height:13px;left:2px;bottom:2px;}}
+.lesson .block-exam-pin {position:static!important;display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 0 0 4px!important;pointer-events:auto!important;cursor:pointer;font-size:10px!important;line-height:14px;padding:2px 1px!important;border:0!important;border-radius:0;background:transparent!important;color:inherit!important;box-shadow:none!important;min-height:18px;width:auto!important;white-space:nowrap;}
+.lesson .block-exam-pin .block-pin-info{font-size:11px;line-height:1;}
+.lesson .block-exam-pin:active{opacity:.65;}
+@media(orientation:landscape) and (max-width:900px){.lesson .block-exam-pin{font-size:8px!important;line-height:11px;min-height:13px;margin-left:2px!important;gap:1px;padding:0!important;}.lesson .block-exam-pin .block-pin-info{font-size:9px;}}
 `;
 document.head.appendChild(blockPinStyle);
 document.addEventListener("click", event => {
