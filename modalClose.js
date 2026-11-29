@@ -10,7 +10,7 @@
         if (button.classList.contains('modal-close-icon')) continue;
         if (button.id === 'proveplanClose') continue; // Har allerede et kryss.
         const label = button.textContent.trim().replace(/\s+/g, ' ');
-        if (label !== 'Lukk') continue;
+        if (label !== 'Lukk' && !['closeHomeworkViewer','closeTeacherHomeworkViewer'].includes(button.id)) continue;
         button.classList.add('modal-close-icon');
         button.setAttribute('aria-label', 'Lukk vinduet');
         button.setAttribute('title', 'Lukk');
