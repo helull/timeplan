@@ -127,8 +127,9 @@ export async function openProveplan() {
     modal.className = 'modal proveplan-overlay';
     modal.innerHTML = `<section class="modal-card proveplan-card" role="dialog" aria-modal="true" aria-label="Prøveplan">
         <header class="proveplan-header"><h2>Prøveplan · ${esc(classId)}</h2><button type="button" id="proveplanClose" aria-label="Lukk">✕</button></header>
-        <label class="proveplan-choice">Til og med <select id="proveplanEnd"></select></label>
-        ${isTeacher() && matchMedia("(pointer:fine)").matches ? '<button type="button" id="openVurderingstrykk" style="width:auto!important;min-height:28px!important;padding:4px 10px!important;margin:0!important;align-self:flex-start;font-size:12px!important">Vurderingstrykk</button>' : ""}
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><label class="proveplan-choice">Til og med <select id="proveplanEnd"></select></label>
+        ${isTeacher() && matchMedia("(pointer:fine)").matches ? '<button type="button" id="openVurderingstrykk" style="width:auto!important;min-height:28px!important;padding:4px 10px!important;margin:0!important;align-self:center;font-size:12px!important">Vurderingstrykk</button>' : ""}
+        </div>
         <div class="proveplan-scroll" id="proveplanBody">Henter prøver …</div>
     </section>`;
     document.body.appendChild(modal);
