@@ -1051,6 +1051,66 @@ document.addEventListener("click", event => {
     openTeacherHomeworkViewer(preview.dataset.homework, preview.closest(".lesson"));
 }, true);
 
+
+const readPrefix = "teacherHomeworkRead:v1:";
+function homeworkReadKey(d) {
+    const student = localStorage.getItem("studentId");
+    if (!student || isTeacher()) return null;
+    const now = new Date(), today = Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+    const week = Number(d.week), weekday = Number(d.weekday);
+    if (!(week >= 1 && week <= 53 && weekday >= 1 && weekday <= 7)) return null;
+    const dates = [-1,0,1].map(offset => {
+        const jan = new Date(Date.UTC(now.getFullYear()+offset,0,4));
+        return +jan + (1-(jan.getUTCDay()||7)+(week-1)*7+weekday-1)*86400000;
+    }).sort((a,b)=>Math.abs(a-today)-Math.abs(b-today));
+    if (dates[0] < today) return null;
+    return readPrefix+JSON.stringify([student,dates[0],d.classId,d.lessonId,d.startTime]);
+}
+function homeworkPreviewIdentity(preview) {
+    return preview.closest(".lesson")?.querySelector(".homework-button[data-lesson]")?.dataset;
+}
+function refreshUnreadHomework() {
+    document.querySelectorAll(".teacher-homework-preview").forEach(preview => {
+        const d = homeworkPreviewIdentity(preview);
+        let unread = false;
+        try {
+            const key = d && homeworkReadKey(d);
+            unread = !!key && !!preview.dataset.homework && localStorage.getItem(key) !== preview.dataset.homework;
+        } catch {}
+        preview.classList.toggle("teacher-homework-unread",unread);
+    });
+}
+function markTeacherHomeworkRead(d,text) {
+    try {
+        const key = d && homeworkReadKey(d);
+        if (key && text) localStorage.setItem(key,text);
+    } catch {}
+    refreshUnreadHomework();
+}
+window.addEventListener("teacher-homework:read", e => markTeacherHomeworkRead(e.detail,e.detail.text));
+const unreadStyle = document.createElement("style");
+unreadStyle.textContent = `
+.teacher-homework-preview.teacher-homework-unread { position:relative; }
+.teacher-homework-preview.teacher-homework-unread::after {
+    content:""; position:absolute; right:0; top:0; width:8px; height:8px;
+    border-radius:50%; background:#ff1515; z-index:5; pointer-events:none;
+}
+@media(orientation:landscape) and (max-width:900px) {
+    .teacher-homework-preview.teacher-homework-unread::after {width:6px;height:6px;}
+}
+`;
+document.head.appendChild(unreadStyle);
+let unreadQueued = false;
+function queueUnreadHomework() {
+    if (unreadQueued) return;
+    unreadQueued = true;
+    requestAnimationFrame(()=>{unreadQueued=false;refreshUnreadHomework();});
+}
+new MutationObserver(queueUnreadHomework).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("schedule-view-changed",queueUnreadHomework);
+setInterval(queueUnreadHomework,60000);
+queueUnreadHomework();
+
 function openTeacherHomeworkViewer(
     text, lessonCard = null
 ) {
@@ -1082,7 +1142,7 @@ function openTeacherHomeworkViewer(
                 </h2>
 
                 <div
-                    class="homework-viewer-text">${homeworkContent(String(text ?? "").trim())}</div>
+                    class="homework-viewer-text" style="white-space:pre-wrap;overflow-wrap:anywhere">${formatTeacherHomework(String(text ?? "").trim())}</div>
 
                 <button
                     id="closeTeacherHomeworkViewer">
@@ -1097,6 +1157,7 @@ function openTeacherHomeworkViewer(
         `
     );
 
+    markTeacherHomeworkRead(lessonCard?.querySelector(".homework-button[data-lesson]")?.dataset,text);
     attachCardPlanToModal(document.getElementById("teacherHomeworkViewer"), lessonCard);
 
     document
