@@ -1002,11 +1002,7 @@ function openHomeworkViewer(
                     class="homework-viewer-text">${homeworkContent(String(text ?? "").trim())}</div>
 
                 <button
-                    id="closeHomeworkViewer">
-
-                    Lukk
-
-                </button>
+                    id="closeHomeworkViewer" class="modal-close-icon" type="button" aria-label="Lukk vinduet" title="Lukk">✕</button>
 
             </div>
 
@@ -1138,11 +1134,7 @@ function openTeacherHomeworkViewer(
                     class="homework-viewer-text" style="white-space:pre-wrap;overflow-wrap:anywhere">${formatTeacherHomework(String(text ?? "").trim())}</div>
 
                 <button
-                    id="closeTeacherHomeworkViewer">
-
-                    Lukk
-
-                </button>
+                    id="closeTeacherHomeworkViewer" class="modal-close-icon" type="button" aria-label="Lukk vinduet" title="Lukk">✕</button>
 
             </div>
 
