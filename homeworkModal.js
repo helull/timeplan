@@ -293,7 +293,7 @@ const blockCourseHtml = (!teacherMode && availableBlockCourses.length > 0)
             </div>
 
             <div
-                class="teacher-homework-text">
+                class="teacher-homework-text" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height: min(35vh, 240px);overflow-y:auto;">
                     ${formatTeacherHomework(teacherHomeworkText)}
             </div>
 
@@ -446,6 +446,7 @@ ${
     );
 
     
+    if (!teacherMode && teacherHomeworkText) window.dispatchEvent(new CustomEvent("teacher-homework:read", {detail:{classId,lessonId,week,weekday,startTime,text:teacherHomeworkText}}));
     attachPlanToModal(document.getElementById("homeworkModal"), {classId,subject,lessonId,week:Number(week),weekday:Number(weekday),startTime,blockCourseId:(teacherMode ? blockCourse?.id : savedBlockCourse?.id) || null}, teacherHomeworkText);
 
     const blockCourseSelect = document.getElementById("blockCourseSelect");
@@ -1351,37 +1352,29 @@ async function openTentamenModal(
 }
 
 export function formatTeacherHomework(text) {
-
-    if (!text) {
-        return "";
+    const escape = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+    const value = String(text ?? "");
+    const pattern = /(?:onenote:(?:https?:\/\/)?|https?:\/\/|www\.)[^\s<>"']+/gi;
+    let html = "", last = 0;
+    for (const match of value.matchAll(pattern)) {
+        const raw = match[0], trimmed = raw.replace(/[.,;!?]+$/g, "");
+        const href = /^www\./i.test(trimmed) ? "https://" + trimmed : trimmed;
+        let label = "🔗 Åpne lenke";
+        if (/^onenote:|onenote\.com|1drv\.ms\/o\/|office\.com\/launch\/onenote/i.test(href)) label = "📓 Åpne OneNote";
+        else {
+            try {
+                const url = new URL(href);
+                if (/(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname)) label = "▶ Se video";
+                else if (url.hostname === "helgelull.no" || url.hostname === "helull.github.io") {
+                    const name = decodeURIComponent(url.pathname.split("/").filter(Boolean).pop() || "").replace(/\.html?$/i,"").replace(/[-_]/g," ");
+                    label = "🔗 " + (name ? name[0].toUpperCase()+name.slice(1) : url.hostname);
+                } else label = "🔗 " + url.hostname.replace(/^www\./,"");
+            } catch {}
+        }
+        html += escape(value.slice(last,match.index)) + '<a class="teacher-homework-link" href="'+escape(href)+'" target="_blank" rel="noopener noreferrer">'+escape(label)+'</a>'+escape(raw.slice(trimmed.length));
+        last = match.index + raw.length;
     }
-
-    // Finn første vanlig URL
-    const urlMatch =
-        text.match(
-            /https:\/\/[^\s]+/
-        );
-
-    if (urlMatch) {
-
-        const url =
-            urlMatch[0];
-
-        return `
-            <a
-                href="${url}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="teacher-homework-link">
-
-                📓OneNote/lenke
-
-            </a>
-        `;
-    }
-
-    // Vanlig tekst
-    return text;
+    return html + escape(value.slice(last));
 }
 
 async function openBlockCourseModal(lessonId, blockCourse = null, sourceClassId = null) {
