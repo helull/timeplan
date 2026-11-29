@@ -273,17 +273,6 @@ export async function openAdminPanel() {
                 </button>
 
                 <button id="changeTeacherScheduleLink">Min tilknytning til timeplanen</button>
-                <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
-                    <label for="progressImportMode">Importmodus for fremdriftsplan</label>
-                    <button type="button" id="progressImportHelp" aria-label="Bruksanvisning for fremdriftsplan" title="Bruksanvisning" style="flex:none;width:26px;height:26px;min-height:0;padding:0;margin:0;border:1px solid #94a3b8;border-radius:50%;background:transparent;color:#475569;box-shadow:none;font-size:15px;line-height:1">?</button>
-                </div>
-                <select id="progressImportMode" style="width:100%">
-                    <option value="none">Ingen</option>
-                    <option value="standard">Standard</option>
-                    <option value="advanced">Avansert</option>
-                </select>
-                <small style="display:block;color:#64748b;font-size:12px;margin:5px 0 12px;">Valget lagres automatisk på denne enheten.</small>
-
                 <button id="changeClass" data-admin-menu-only style="display:${isAdmin() ? "" : "none"}">
                     Bytt klasse
                 </button>
@@ -320,11 +309,6 @@ export async function openAdminPanel() {
         adminModeLogin
     );
     
-    document.getElementById("progressImportHelp").addEventListener("click", openProgressImportHelp);
-    const progressMode = document.getElementById("progressImportMode");
-    progressMode.value = ["standard","advanced"].includes(localStorage.getItem("progressImportMode")) ? localStorage.getItem("progressImportMode") : "none";
-    progressMode.addEventListener("change",()=>localStorage.setItem("progressImportMode",progressMode.value));
-
     document.getElementById("changeTeacherScheduleLink")?.addEventListener("click", async () => {
         document.getElementById("adminModal")?.remove();
         try {
