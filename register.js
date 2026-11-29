@@ -60,25 +60,25 @@ export async function showRegister() {
                     id="nameInput"
                     placeholder="Navn">
 
-                <select
-                    id="classSelect">
-                </select>
-
-                <button
-                    id="startButton">
-
-                    Fortsett
-
-                </button>
-
-                <hr>
-
-                <button
-                    id="teacherLoginButton">
-
-                    Lærerinnlogging
-
-                </button>
+                <style>
+                #registerScreen .reg-groups{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,3vw,20px);margin:12px 0}
+                #registerScreen .reg-column{display:flex;flex-direction:column;align-items:center;gap:5px}
+                #registerScreen .reg-column button,#registerScreen .reg-classes button{width:auto;min-width:0;max-width:100%;margin:0;padding:8px 10px;min-height:38px;font-size:14px;white-space:nowrap;box-shadow:none}
+                #registerScreen .reg-column svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.7}
+                #registerScreen .reg-classes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
+                #registerScreen button[aria-pressed="true"]{outline:2px solid #2563eb;outline-offset:2px}
+                #registerScreen #startButton:disabled{opacity:.45}
+                </style>
+                <select id="classSelect" hidden style="display:none"></select>
+                <div class="reg-groups">
+                  <div class="reg-column"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg><b>SSP</b><button data-group="0" type="button">VG1 SSP</button><button data-group="1" type="button">VG2 SSP</button><button data-group="2" type="button">VG3 SSP</button></div>
+                  <div class="reg-column"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3l7 7-4 4-3-3-9 10-3-3 10-9-3-3z"/></svg><b>YF</b><button data-group="3" type="button">VG1 YF</button><button data-group="4" type="button">VG2 YF</button></div>
+                  <div class="reg-column"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h14v13H10M12 7h6M12 11h4M2 22v-6q0-4 4-4t4 4v6M6 16v6"/><circle cx="6" cy="7" r="3"/></svg><b>Lærer</b><button id="teacherLoginButton" type="button">Logg inn</button></div>
+                </div>
+                <div id="regOther" class="reg-classes"></div>
+                <div id="regClasses" class="reg-classes"></div>
+                <div id="regSelected" role="status" style="text-align:center;font-size:14px"></div>
+                <button id="startButton" disabled>Fortsett</button>
 
             </div>
 
@@ -119,6 +119,42 @@ export async function showRegister() {
             "startButton"
         );
 
+    classSelect.selectedIndex = -1;
+    const groupOf = id => /^[123]ST/i.test(id) ? Number(id[0])-1 : /^[12]/.test(id) ? Number(id[0])+2 : 5;
+    const groups = [...document.querySelectorAll("#registerScreen [data-group]")];
+    if (classes.some(c => groupOf(String(c.id)) === 5)) {
+        const other = document.createElement("button");
+        other.type = "button"; other.textContent = "Andre klasser"; other.dataset.group = "5";
+        document.getElementById("regOther").append(other); groups.push(other);
+    }
+    const classButtons = document.getElementById("regClasses");
+    const selected = document.getElementById("regSelected");
+    let activeGroup = null;
+    for (const button of groups) {
+        button.setAttribute("aria-pressed","false");
+        button.addEventListener("click", () => {
+            const g = Number(button.dataset.group);
+            activeGroup = activeGroup === g ? null : g;
+            groups.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.group) === activeGroup)));
+            classSelect.selectedIndex = -1; startButton.disabled = true; selected.textContent = "";
+            classButtons.replaceChildren();
+            if (activeGroup === null) return;
+            const matches = classes.filter(c => groupOf(String(c.id)) === activeGroup);
+            if (!matches.length) { classButtons.textContent = "Ingen klasser"; return; }
+            for (const item of matches) {
+                const choice = document.createElement("button");
+                choice.type = "button"; choice.textContent = item.name; choice.setAttribute("aria-pressed","false");
+                choice.onclick = () => {
+                    classSelect.value = item.id;
+                    for (const b of classButtons.querySelectorAll("button")) b.setAttribute("aria-pressed",String(b===choice));
+                    selected.textContent = "Valgt klasse: " + item.name;
+                    startButton.disabled = false;
+                };
+                classButtons.append(choice);
+            }
+        });
+    }
+
     startButton.addEventListener(
 
         "click",
@@ -151,6 +187,7 @@ export async function showRegister() {
                 )
                 .value;
 
+            if (!selectedClass) { alert("Velg klasse"); return; }
             try {
             const studentId =
 
