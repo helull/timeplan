@@ -293,9 +293,7 @@ const blockCourseHtml = (!teacherMode && availableBlockCourses.length > 0)
             </div>
 
             <div
-                class="teacher-homework-text" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height: min(35vh, 240px);overflow-y:auto;">
-                    ${formatTeacherHomework(teacherHomeworkText)}
-            </div>
+                class="teacher-homework-text" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height: min(35vh, 240px);overflow-y:auto;">${formatTeacherHomework(teacherHomeworkText.trim())}</div>
 
         </div>
 
