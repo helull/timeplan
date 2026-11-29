@@ -25,7 +25,11 @@ export async function redeemStudentPairing() {
             const data=p.data();
             if(Date.now()>=data.createdAt.toMillis()+30000) throw Error("QR-koden har utløpt. Den er kun gyldig i 30 sekunder.");
             if(data.claimedBy) throw Error("QR-koden er allerede brukt.");
-            if(l.exists()||own.exists()) throw Error("Denne enheten har allerede en elevprofil. Ingen data er endret.\n\nHvis du vil koble denne enheten til elevprofilen på den andre enheten, må du først logge ut på denne enheten. Deretter skanner du en ny QR-kode.");
+            if(l.exists()||own.exists()) {
+                let targetName="";
+                try { const target=await tx.get(doc(db,"students",data.studentId)); targetName=String(target.data()?.name||"").trim(); } catch {}
+                throw Error("Denne enheten har allerede en elevprofil. Ingen data er endret.\n\nHvis du vil koble denne enheten til "+(targetName?"elevprofilen til "+targetName:"elevprofilen på den andre enheten")+", må du først logge ut på denne enheten. Deretter skanner du en ny QR-kode.");
+            }
             tx.update(invite,{claimedBy:user.uid});
             tx.set(link,{studentId:data.studentId,token:match[1]});
         });
@@ -46,12 +50,13 @@ export async function openStudentPairing() {
     const dialog=document.createElement("dialog");
     dialog.id="studentPairDialog";
     dialog.style.cssText="width:min(90vw,360px);box-sizing:border-box;border:0;border-radius:16px;padding:20px;text-align:center";
-    dialog.innerHTML='<h2>Koble til en annen enhet</h2><p><strong>QR-koden er personlig!</strong> Bruk den kun på dine egne enheter. Andre kan få tilgang til dine personlige lekser.</p><p id="pairStatus" role="status">Klargjør …</p><div id="pairQR"></div><button type="button">Lukk</button>';
+    dialog.innerHTML='<h2 data-pair-heading>Koble til en annen enhet</h2><p>Da kan du se og endre dine egne lekser fra begge enhetene.</p><p><strong>QR-koden er personlig!</strong> Bruk den kun på dine egne enheter. Andre kan få tilgang til dine personlige lekser.</p><p id="pairStatus" role="status">Klargjør …</p><div id="pairQR"></div><button type="button">Lukk</button>';
     document.body.append(dialog);
     dialog.querySelector("button").onclick=()=>dialog.close();
     let timer;
     dialog.addEventListener("close",()=>{clearInterval(timer);dialog.remove();});
     dialog.showModal();
+    try { const profile=await getDocFromServer(doc(db,"students",uid)); const name=String(profile.data()?.name||"").trim(); if(name)dialog.querySelector("[data-pair-heading]").textContent="Koble til en annen enhet som "+name; } catch {}
     const status=dialog.querySelector("#pairStatus");
     try {
         // QR rendering must be local; never send the secret to an external QR service.
