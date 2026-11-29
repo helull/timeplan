@@ -75,7 +75,7 @@ function makeCells(weeks, schedule, examMap, blockExams, tentamens, grade, perso
 
             for (const lesson of dayLessons) {
                 const flag = examMap[`${classId}_${lesson.lessonId}_${week}`];
-                if (flag?.exam) add(flag.subject || lesson.subject, flag.teacher);
+                if (flag?.exam && !(/blokk/i.test(String(lesson.subject ?? '')) || /blokk/i.test(String(lesson.roomName ?? '')))) add(flag.subject || lesson.subject, flag.teacher);
                 else {
                     const personal = personalHomework[`${lesson.lessonId}_${week}`];
                     const note = typeof personal === 'string' ? personal : (personal?.text || '');
@@ -133,7 +133,7 @@ export async function openProveplan() {
         <div class="proveplan-scroll" id="proveplanBody">Henter prøver …</div>
     </section>`;
     document.body.appendChild(modal);
-    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js?v=4').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
+    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js?v=5').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
     const close = () => modal.remove();
     modal.querySelector('#proveplanClose').addEventListener('click', close);
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
