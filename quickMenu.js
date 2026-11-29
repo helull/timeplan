@@ -25,7 +25,7 @@ if (trigger) {
       <button type="button" class="quick-menu-action quick-info-action" id="quickInfo" aria-label="Informasjon" title="Informasjon"><span class="quick-info-mark" aria-hidden="true">?</span></button>
       <button type="button" class="quick-menu-action quick-display-action" id="quickDisplay" title="Endre visning av lærer og rom" aria-label="Endre visning"><span class="quick-display-icon" aria-hidden="true">◉</span><span class="quick-display-label">Begge</span></button>
       <button type="button" class="quick-menu-action quick-class-action" id="quickClass" aria-haspopup="listbox" aria-expanded="false" title="Bytt klasse" hidden>♧ <span class="quick-class-label">Klasse</span>⌄</button>
-      <button type="button" class="quick-menu-action" id="quickMore" aria-label="Mer" title="Mer">⋯</button>`;
+      <button type="button" class="quick-menu-action" id="quickMore" aria-label="Mer" title="Flere valg"><span aria-hidden="true" style="font-size:1.3em;line-height:1">⋯</span></button>`;
     trigger.insertAdjacentElement('afterend', menu);
     const refreshButton = menu.querySelector('#quickRefresh');
     refreshButton.addEventListener('click', () => {
