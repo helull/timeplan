@@ -133,8 +133,8 @@ export async function openProveplan() {
         <div class="proveplan-scroll" id="proveplanBody">Henter prøver …</div>
     </section>`;
     document.body.appendChild(modal);
-    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js?v=9').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
-    const close = () => modal.remove();
+    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js?v=10').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
+    let cleanup=()=>{};const close = () => {cleanup();modal.remove();};
     modal.querySelector('#proveplanClose').addEventListener('click', close);
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
     const select = modal.querySelector('#proveplanEnd');
@@ -167,6 +167,16 @@ export async function openProveplan() {
         };
         select.addEventListener('change', draw);
         draw();
+        const mobile=matchMedia('(pointer:coarse)').matches, landscape=matchMedia('(orientation: landscape)');
+        const toggle=document.createElement('button');toggle.type='button';toggle.textContent=mobile?'↻ Snu for 3D':'3D';toggle.style.cssText='width:auto!important;margin:0!important;padding:4px 10px!important;font-size:12px!important';
+        select.parentElement.after(toggle);
+        let opening=false,opened=false,plan=null;
+        const open3D=async()=>{if(opening||opened||!modal.isConnected)return;opening=true;try{const m=await import('./vurderingstrykk.js?v=10');if(!modal.isConnected||(mobile&&!landscape.matches))return;plan={start:plan?.start||new Date(),getRows(date){plan.start=new Date(date);const first=isoWeek(date);const endDate=new Date(date);endDate.setDate(endDate.getDate()+49);return makeCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,tentamens,grade,personalHomework,courseMap)},onClose(){opened=false;if(plan.dismiss)close()}};opened=true;await m.openVurderingstrykk(plan);if(!document.getElementById('vurderingstrykk'))opened=false;}catch(e){opened=false;console.error(e);alert('Kunne ikke åpne 3D-visning.')}finally{opening=false}};
+        const rotate=()=>{if(mobile&&landscape.matches)open3D()};
+        toggle.onclick=()=>mobile?alert('Snu telefonen til landskapsmodus for 3D-visning.'):open3D();
+        landscape.addEventListener('change',rotate);
+        cleanup=()=>landscape.removeEventListener('change',rotate);
+        rotate();
     } catch (err) {
         console.error('Prøveplan:', err);
         if (modal.isConnected) modal.querySelector('#proveplanBody').textContent = 'Kunne ikke hente prøveplanen.';
