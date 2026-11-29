@@ -1045,7 +1045,7 @@ function openHomeworkViewer(
 // Capture before an invisible preview link can navigate.
 document.addEventListener("click", event => {
     const preview = event.target.closest?.(".presis-preview .lesson.precise-small .teacher-homework-preview");
-    if (!preview || matchMedia("(orientation:landscape) and (max-width:900px)").matches) return;
+    if (!preview) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     openTeacherHomeworkViewer(preview.dataset.homework, preview.closest(".lesson"));
@@ -1096,6 +1096,7 @@ unreadStyle.textContent = `
     border-radius:50%; background:#ff1515; z-index:5; pointer-events:none;
 }
 @media(orientation:landscape) and (max-width:900px) {
+    .presis-preview .lesson.precise-small .teacher-homework-preview {pointer-events:auto!important;cursor:pointer;}
     .teacher-homework-preview.teacher-homework-unread::after {width:6px;height:6px;}
 }
 `;
