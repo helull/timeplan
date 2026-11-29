@@ -328,7 +328,7 @@ export async function openAdminPanel() {
         openChangeClassModal
     );
     
-    document.getElementById("openVurderingstrykkAdmin")?.addEventListener("click",()=>import('./vurderingstrykk.js?v=4').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
+    document.getElementById("openVurderingstrykkAdmin")?.addEventListener("click",()=>import('./vurderingstrykk.js?v=5').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
     document
         .getElementById("openProveplanAdmin")
         ?.addEventListener("click", openProveplan);
