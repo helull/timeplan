@@ -641,8 +641,8 @@ if (teacherLessonData) {
 
                                 <div class="lesson-top">
 
-                                 <div class="subject">
-                                    ${teacherView ? `<span class="teacher-subject-name">${escapeHtml(displaySubject)}</span><span class="teacher-class-label">${lesson.blockCourseId ? "Blokk" : escapeHtml(lessonClassId)}</span>` : escapeHtml(displaySubject)}${
+                                 <div class="subject${isBlockExam && applicableBlockExams.some(exam => !exam.blockCourseId) ? " subject-with-block-pin" : ""}">
+                                    ${teacherView ? `<span class="teacher-subject-name">${escapeHtml(displaySubject)}</span><span class="teacher-class-label">${lesson.blockCourseId ? "Blokk" : escapeHtml(lessonClassId)}</span>` : `<span class="block-subject-text">${escapeHtml(displaySubject)}</span>`}${
     isBlockExam && applicableBlockExams.some(exam => !exam.blockCourseId)
     ? `
         <button type="button" class="block-exam-pin" title="Vis blokkprøver" aria-label="Vis registrerte blokkprøver" data-exams="${escapeHtml(JSON.stringify(applicableBlockExams.filter(exam => !exam.blockCourseId).map(exam => exam.title || "Blokkprøve")))}">📌${applicableBlockExams.length > 1 ? " "+applicableBlockExams.length : ""}<span class="block-pin-info" aria-hidden="true">ⓘ</span></button>
@@ -1230,6 +1230,14 @@ export function updateHomeworkCard(change, examMap = {}) {
 
 const blockPinStyle = document.createElement("style");
 blockPinStyle.textContent = `
+.lesson .subject.subject-with-block-pin {display:flex!important;align-items:center;justify-content:flex-start;min-width:0;overflow:visible!important;}
+.lesson .subject-with-block-pin .block-subject-text {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lesson .subject-with-block-pin .block-exam-pin {flex:0 0 auto!important;}
+#blockExamPinViewer .modal-card {display:flex;flex-direction:column;box-sizing:border-box;width:min(360px,94vw);max-height:90vh;overflow:hidden;}
+#blockExamPinViewer .block-pin-header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;}
+#blockExamPinViewer .block-pin-header h3 {display:block!important;margin:0!important;font-size:16px;line-height:1.2;}
+#blockExamPinViewer .block-pin-header button {width:32px!important;min-width:32px;height:32px;padding:0!important;margin:0!important;flex:none;}
+#blockExamPinViewer ul {min-height:0;overflow-y:auto;margin:8px 0;padding-left:24px;}
 .lesson .block-exam-pin {position:static!important;display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin:0 0 0 4px!important;pointer-events:auto!important;cursor:pointer;font-size:10px!important;line-height:14px;padding:2px 1px!important;border:0!important;border-radius:0;background:transparent!important;color:inherit!important;box-shadow:none!important;min-height:18px;width:auto!important;white-space:nowrap;}
 .lesson .block-exam-pin .block-pin-info{font-size:11px;line-height:1;}
 .lesson .block-exam-pin:active{opacity:.65;}
@@ -1246,7 +1254,7 @@ document.addEventListener("click", event => {
     const modal = document.createElement("div");
     modal.id = "blockExamPinViewer";
     modal.className = "modal";
-    modal.innerHTML = '<div class="modal-card" style="max-width:360px"><h3>Registrerte blokkprøver</h3><ul style="max-height:45vh;overflow:auto">'+titles.map(title=>'<li>'+escapeHtml(title)+'</li>').join("")+'</ul><button type="button">Lukk</button></div>';
+    modal.innerHTML = '<div class="modal-card" role="dialog" aria-modal="true" aria-label="Registrerte blokkprøver"><div class="block-pin-header"><h3>Registrerte blokkprøver</h3><button type="button" aria-label="Lukk">✕</button></div><ul>'+titles.map(title=>'<li>'+escapeHtml(title)+'</li>').join("")+'</ul></div>';
     modal.querySelector("button").onclick = () => modal.remove();
     document.body.appendChild(modal);
 }, true);
