@@ -319,7 +319,7 @@ ${!teacherMode ? `${blockCourseHtml}
     <textarea
         id="homeworkText"
         rows="8"
-        style="width:100%;">${currentText || ""} </textarea>` : ""}
+        style="width:100%;"></textarea><p style="font-size:12px;color:#64748b;margin:4px 0">Leksa lagres automatisk når du lukker vinduet.</p>` : ""}
     `
     :
     ""
@@ -336,8 +336,7 @@ ${
         id="teacherHomeworkText"
         rows="5"
         style="width:100%;">
-${teacherHomeworkText}
-    </textarea>
+</textarea>
     
     <button
         id="saveTeacherHomework">
@@ -378,13 +377,7 @@ ${
                 
 
                 ${teacherBlockMissing ? '<button id="createBlockCourse">Etabler fag i denne blokka</button>' : `
-                <button
-                    id="saveHomework"
-                    ${isTeacher() ? "disabled" : ""}>
-
-                    Lagre mine lekser
-
-                </button>
+                
 
                 <button
                     id="toggleExam"
@@ -592,38 +585,6 @@ document
         }
     );
 
-    document
-        .getElementById(
-            "saveHomework"
-        )
-        ?.addEventListener(
-            "click",
-            async () => {
-
-                const text =
-
-                    document
-                        .getElementById(
-                            "homeworkText"
-                        )
-                        .value
-                        .trim();
-
-                await saveHomework(
-                    lessonId,
-                    week,
-                    text
-                );
-
-                document
-                    .getElementById(
-                        "homeworkModal"
-                    )
-                    ?.remove();
-
-            }
-        );
-
     document.getElementById("editOneNoteLink")?.addEventListener("click", async () => {
         if(document.getElementById("oneNoteEditor")) return;
         const scope = {classId, subject, blockCourseId:blockCourse?.id || null};
@@ -658,45 +619,38 @@ document
         remove.onclick=()=>{if(confirm("Fjerne OneNote-lenken?"))store("");};
     });
 
-    document
-    .getElementById(
-        "saveTeacherHomework"
-    )
-    ?.addEventListener(
-        "click",
-        async () => {
-
-            const text =
-
-                document
-                    .getElementById(
-                        "teacherHomeworkText"
-                    )
-                    .value
-                    .trim();
-            
-            // Ikke lagre en kjent blokkøkt som vanlig klasselekse.
-            if (teacherMode && (sourceBlockCourseId || isBlockSubject || isBlockRoom) && !blockCourse?.id) {
-                alert("Blokkfaget ble ikke funnet. Lærerleksen er ikke lagret.");
-                return;
+    const homeworkModal = document.getElementById("homeworkModal");
+    const studentField = homeworkModal.querySelector("#homeworkText");
+    const teacherField = homeworkModal.querySelector("#teacherHomeworkText");
+    if (studentField) studentField.value = currentText || "";
+    if (teacherField) teacherField.value = teacherHomeworkText || "";
+    const field = teacherMode ? teacherField : studentField;
+    const original = field?.value.trim() || "";
+    let saving = false;
+    async function saveAndClose() {
+        if (saving) return;
+        if (!field || field.value.trim() === original) { homeworkModal.remove(); return; }
+        saving = true;
+        const controls = [...homeworkModal.querySelectorAll("button,textarea,select")].filter(el => !el.disabled);
+        controls.forEach(el => el.disabled = true);
+        try {
+            const text = field.value.trim();
+            if (teacherMode) {
+                if ((sourceBlockCourseId || isBlockSubject || isBlockRoom) && !blockCourse?.id) throw new Error("Blokkfaget ble ikke funnet.");
+                await saveTeacherHomework(classId, lessonId, week, text, teacherId, blockCourse?.id ?? null, weekday, startTime);
+            } else {
+                await saveHomework(lessonId, week, text, homeworkData.exam);
             }
-            // Lagre leksen med eller uten blokkurs-tilknytning
-            await saveTeacherHomework(
-                classId,
-                lessonId,
-                week,
-                text,
-                teacherId,
-                blockCourse?.id ?? null,
-                weekday,
-                startTime
-            );
-
-            // Timekortet oppdateres av lagringshendelsen; lukk modalen uten varsel.
-            document.getElementById("homeworkModal")?.remove();
-
+            homeworkModal.remove();
+        } catch (error) {
+            console.error("Kunne ikke lagre lekse", error);
+            alert("Kunne ikke lagre leksa. Prøv igjen.");
+        } finally {
+            saving = false;
+            controls.forEach(el => el.disabled = false);
         }
-    );
+    }
+    homeworkModal.querySelector("#saveTeacherHomework")?.addEventListener("click", saveAndClose);
 
     document
 .getElementById(
@@ -807,22 +761,19 @@ document
             }
         );
 
-    document
-        .getElementById(
-            "closeHomework"
-        )
-        ?.addEventListener(
-            "click",
-            () => {
-
-                document
-                    .getElementById(
-                        "homeworkModal"
-                    )
-                    ?.remove();
-
-            }
-        );
+    homeworkModal.querySelector("#closeHomework")?.addEventListener("click", () => {
+        if (saving) return;
+        if (!field || field.value.trim() === original) { homeworkModal.remove(); return; }
+        if (!teacherMode) { void saveAndClose(); return; }
+        const dialog = document.createElement("dialog");
+        dialog.style.cssText = "position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-height:90vh;overflow:auto;box-sizing:border-box;padding:18px;border:1px solid #dbe4f0;border-radius:16px;background:#fff;color:#17243b";
+        dialog.innerHTML = '<h2 style="margin:0 0 8px">Ulagret lekse</h2><p>Du har endret leksa uten å lagre. Vil du lagre endringene?</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button type="button" data-discard>Avslutt uten å lagre</button><button type="button" data-save style="background:#2563eb;color:white">Lagre</button></div>';
+        document.body.append(dialog);
+        dialog.addEventListener("close", () => dialog.remove());
+        dialog.querySelector("[data-discard]").onclick = () => { dialog.close(); homeworkModal.remove(); };
+        dialog.querySelector("[data-save]").onclick = () => { dialog.close(); void saveAndClose(); };
+        dialog.showModal();
+    });
     } catch (error) {
         console.error("Kunne ikke åpne leksevinduet:", error);
         if (!cancelled && document.getElementById("homeworkModal") === loadingModal) {
