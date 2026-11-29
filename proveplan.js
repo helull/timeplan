@@ -128,9 +128,11 @@ export async function openProveplan() {
     modal.innerHTML = `<section class="modal-card proveplan-card" role="dialog" aria-modal="true" aria-label="Prøveplan">
         <header class="proveplan-header"><h2>Prøveplan · ${esc(classId)}</h2><button type="button" id="proveplanClose" aria-label="Lukk">✕</button></header>
         <label class="proveplan-choice">Til og med <select id="proveplanEnd"></select></label>
+        ${isTeacher() && matchMedia("(pointer:fine)").matches ? '<button type="button" id="openVurderingstrykk">Vurderingstrykk · 3D</button>' : ""}
         <div class="proveplan-scroll" id="proveplanBody">Henter prøver …</div>
     </section>`;
     document.body.appendChild(modal);
+    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
     const close = () => modal.remove();
     modal.querySelector('#proveplanClose').addEventListener('click', close);
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
