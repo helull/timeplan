@@ -20,7 +20,7 @@ css.textContent=`
 .presis-preview .day>.lesson[data-precise].exam-student{border-color:#ef942d!important}
 .presis-preview .day>.lesson[data-precise].exam-lesson::before{display:none}
 .presis-preview .precise-grid{position:absolute;left:2px;right:2px;pointer-events:none;z-index:0}
-.presis-preview .precise-grid i{position:absolute;left:0;right:0;height:1px;background:#aab6c459}
+.presis-preview .precise-grid i{position:absolute;left:0;right:0;height:1px;background:#aab6c473}
 .presis-preview .precise-grid .hour-label{display:none;position:absolute;left:0;transform:translateY(-50%);font-size:11px;line-height:1.1;font-weight:400;color:#475569;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(orientation:portrait){
  .presis-preview .day>.lesson[data-precise]{left:21px}
@@ -31,6 +31,25 @@ css.textContent=`
  .presis-preview .days{padding-left:18px}
  .presis-preview .day:first-child{overflow:visible!important}
  .presis-preview .day:first-child .precise-grid .hour-label{display:block;left:-17px}
+}
+/* Hour lines extend across the margins; the current-time line is unchanged. */
+.presis-preview .precise-grid i:not(.now){left:-2px;right:-2px}
+@media(orientation:portrait){
+ .presis-preview .precise-grid .hour-label{background:#f1f5f9;z-index:1}
+}
+@media(orientation:landscape){
+ .presis-preview .day{overflow:visible!important}
+ .presis-preview .precise-grid i:not(.now){left:-5px;right:-5px}
+}
+@media(orientation:landscape) and (min-width:901px){
+ .presis-preview .precise-grid i:not(.now){left:-9px;right:-9px}
+ .presis-preview .day:first-child .precise-grid i:not(.now){left:-24px}
+ .presis-preview .day:last-child .precise-grid i:not(.now){right:-18px}
+ .presis-preview .precise-grid .hour-label{background:#f1f5f9;z-index:1}
+}
+@media(orientation:landscape) and (max-width:900px){
+ .presis-preview .day:first-child .precise-grid i:not(.now){left:-8px}
+ .presis-preview .day:last-child .precise-grid i:not(.now){right:-8px}
 }
 .presis-preview .precise-grid .now{background:repeating-linear-gradient(to right,#c52b35 0 18px,transparent 18px 24px);opacity:.85}
 .presis-preview .day>.lesson[data-precise].precise-small .subject{font-size:13px}
