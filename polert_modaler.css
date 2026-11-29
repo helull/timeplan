@@ -84,19 +84,9 @@
   box-shadow:none !important;
 }
 /* Leksevisningens Lukk-knapp ligger utenfor .modal-card. */
-#closeHomeworkViewer,#closeTeacherHomeworkViewer {
-  position:absolute !important;top:12px;right:12px;
-  width:30px !important;height:30px !important;
-  margin:0 !important;padding:0 !important;
-  display:grid !important;place-items:center !important;
-  border:1px solid #dbe4f0 !important;border-radius:10px !important;
-  background:#e8eef7 !important;color:#415570 !important;
-  font-size:0 !important;box-shadow:none !important;
-}
-#closeHomeworkViewer::after,#closeTeacherHomeworkViewer::after {
-  content:'✕';font-size:17px;line-height:1;
-}
-#closeHomeworkViewer:hover,#closeTeacherHomeworkViewer:hover { background:#dce6f2 !important; }
+
+
+
 @media (orientation:landscape) and (max-height:550px) {
  #homeworkViewer .homework-viewer-card,#teacherHomeworkViewer .homework-viewer-card {
    max-height:92dvh !important;padding:12px !important;
