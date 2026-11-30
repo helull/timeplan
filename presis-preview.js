@@ -52,7 +52,10 @@ css.textContent=`
  .presis-preview .day:first-child .precise-grid i:not(.now){left:-8px}
  .presis-preview .day:last-child .precise-grid i:not(.now){right:-8px}
 }
-.presis-preview .precise-grid .now{background:repeating-linear-gradient(to right,#c52b35 0 18px,transparent 18px 24px);opacity:.85}
+.presis-preview .precise-grid .now{background:#e00000;height:2px;opacity:1;left:-2px;right:-2px;transform:translateY(-1px)}
+@media(orientation:landscape) and (min-width:901px){.presis-preview .precise-grid .now{left:-24px;right:-9px}}
+@media(orientation:landscape) and (max-width:900px){.presis-preview .precise-grid .now{left:-8px;right:-8px}}
+.presis-preview .day>.lesson[data-precise]{opacity:1!important}
 .presis-preview .day>.lesson[data-precise].precise-small .subject{font-size:13px}
 .presis-preview .day>.lesson[data-precise].precise-small .teacher-homework-preview,.presis-preview .day>.lesson[data-precise].precise-small .lesson-homework-preview{font-size:9px!important;line-height:10px}
 @media(orientation:landscape) and (max-width:900px){.presis-preview .day>.lesson[data-precise]{left:1px;right:1px;padding:2px!important;pointer-events:none}.presis-preview .day>.lesson[data-precise] .subject{font-size:10px}.presis-preview .day>.lesson[data-precise] .time,.presis-preview .day>.lesson[data-precise] .teacher,.presis-preview .day>.lesson[data-precise] .room{font-size:8px}.presis-preview .day>.lesson[data-precise] .teacher-homework-preview,.presis-preview .day>.lesson[data-precise] .lesson-homework-preview{font-size:8px!important;line-height:9px;margin-right:0!important}.presis-preview .day>.lesson[data-precise] .progress-plan-icon{right:2px;bottom:1px;pointer-events:none!important}}
@@ -121,7 +124,7 @@ function layout(){
    const b=card.querySelector(".homework-button[data-start-time]"),t=card.querySelector(".time");if(!b||!t)continue;
    if(!card.dataset.preciseEnd){const times=t.textContent.match(/\d{1,2}:\d{2}/g);if(!times||times.length<2)continue;card.dataset.preciseEnd=times[1];t.textContent=times[0]}
    const start=minutes(b.dataset.startTime),end=minutes(card.dataset.preciseEnd);if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||start<495||end>960)continue;
-   const h=(end-start)/465*height;card.dataset.precise="1";card.style.setProperty("--pt",(top+(start-495)/465*height)+"px");card.style.setProperty("--ph",h+"px");const n=Number([...card.classList].find(c=>/^color-\d+$/.test(c))?.split("-")[1]||1);card.style.setProperty("--pc","linear-gradient(135deg,"+(colors[(n-1)%10]||colors[0])+"d9,"+(dark[(n-1)%10]||dark[0])+"d9)");const small=h<90 || matchMedia("(orientation:landscape) and (max-width:900px)").matches;if(card.classList.contains("precise-small")!==small)card.classList.toggle("precise-small",small);
+   const h=(end-start)/465*height;card.dataset.precise="1";card.style.setProperty("--pt",(top+(start-495)/465*height)+"px");card.style.setProperty("--ph",h+"px");const n=Number([...card.classList].find(c=>/^color-\d+$/.test(c))?.split("-")[1]||1);card.style.setProperty("--pc","linear-gradient(135deg,"+(colors[(n-1)%10]||colors[0])+","+(dark[(n-1)%10]||dark[0])+")");const small=h<90 || matchMedia("(orientation:landscape) and (max-width:900px)").matches;if(card.classList.contains("precise-small")!==small)card.classList.toggle("precise-small",small);
    const room=card.querySelector(".room"), time=card.querySelector(".lesson-top .time");if(room&&time&&room.parentNode!==time.parentNode)time.before(room);
    let badge=card.querySelector(":scope > .precise-exam-label");
    const label=card.classList.contains("personal-assessment-lesson")?"Annen vurdering":card.classList.contains("exam-teacher")?"Prøve":card.classList.contains("exam-student")?"Prøve (elevsatt)":card.classList.contains("exam-lesson")?"Prøve":"";
