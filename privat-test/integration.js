@@ -28,4 +28,25 @@ let privateRecords=[];let overlayQueued=false;
  window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow)return;if(e.data?.type==="private-ready"){ready=true;if(active)send()}if(e.data?.type==="private-edit-ready"){openRequest=null;}if(e.data?.type==="private-painted"){painted=true;if(active){frame.style.visibility="visible";frame.style.pointerEvents="auto";p.hidden=true;}}if(e.data?.type==="private-close"){openRequest=null;const n=e.data.week*7+e.data.day;const target=n+(e.data.day>=5?7-e.data.day:0);const th=new Date(Date.UTC(2026,10,30+target-((target%7+7)%7)+3));const wn=Math.ceil(((th-Date.UTC(th.getUTCFullYear(),0,1))/86400000+1)/7);const ok=navigation.selectPrivateReturn(wn,e.data.day>=5?0:((target%7)+7)%7);if(!ok){console.warn("Private return: school week unavailable",wn);navigation.selectPrivateReturn(navigation.getPrivateSchoolPosition().week,0);}refreshPrivate();active=false;frame.style.visibility="hidden";frame.style.pointerEvents="none";menu.style.visibility="";p.style.setProperty("transition","none","important");p.textContent="P";place();p.style.setProperty("transition","none","important");p.hidden=false;void p.offsetWidth;requestAnimationFrame(()=>p.style.removeProperty("transition"));busy=false;}});
  window.addEventListener("keydown",e=>{if(!active||!matchMedia("(orientation: landscape) and (min-width: 901px) and (pointer: fine)").matches||!["ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();e.stopImmediatePropagation();frame.contentWindow.postMessage({type:"private-week-key",direction:e.key==="ArrowUp"?-1:1},location.origin)},true);
  p.onclick=async()=>{if(mobileLandscape.matches||busy||active||(document.body.classList.contains("quick-display-menu-open")||document.body.classList.contains("private-dialog-open")))return;busy=true;painted=false;pending=openRequest?.index??selectedIndex();if(ready)send();const r=menu.getBoundingClientRect();const label=document.createElement("span");label.textContent="P";label.style.cssText="position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:normal;";const tail=document.createElement("span");tail.textContent="rivat";tail.style.cssText="display:inline-block;clip-path:inset(0 100% 0 0);transition:clip-path .3s linear;";p.replaceChildren(label);const border=parseFloat(getComputedStyle(p).borderLeftWidth)||0;label.style.left=(r.width/2-border-label.getBoundingClientRect().width/2)+"px";label.append(tail);void tail.offsetWidth;tail.style.clipPath="inset(0 0 0 0)";p.style.width=(r.width*2+8)+"px";await wait(300);await wait(100);p.style.left=r.left+"px";p.style.width=r.width+"px";p.textContent="S";await wait(300);active=true;menu.style.visibility="hidden";if(mobileLandscape.matches)frame.contentWindow.postMessage({type:"private-rotate"},location.origin);if(painted){frame.style.visibility="visible";frame.style.pointerEvents="auto";p.hidden=true;}else if(ready)send();busy=false;};
+ const introKey="private-intro-v1:"+studentId;
+ async function intro(){
+ if(busy||active||mobileLandscape.matches||!p.getClientRects().length||document.body.classList.contains("private-dialog-open")||document.body.classList.contains("quick-display-menu-open"))return;
+ try{if(localStorage.getItem(introKey))return}catch{return}
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ busy=true;
+ const r=menu.getBoundingClientRect(),left=r.left-r.width-8,right=r.right,bw=r.width;
+ const label=document.createElement("span");label.style.cssText="position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;line-height:normal";
+ const word=(str)=>{label.textContent=str;p.replaceChildren(label);const width=Math.ceil(label.getBoundingClientRect().width)+26;label.style.left="13px";return width};
+ const set=(x,w)=>{p.style.left=x+"px";p.style.width=w+"px"};
+ try{
+ p.style.setProperty("transition","width .6s ease,left .6s ease,background .6s ease","important");
+ let w=word("Private aktiviteter");set(right-w,w);await wait(600);menu.style.visibility="hidden";await wait(800);
+ p.textContent="S";p.style.setProperty("background","#27845d","important");set(r.left,bw);await wait(600);await wait(400);
+ w=word("Skoleaktiviteter");set(right-w,w);await wait(600);await wait(800);
+ p.textContent="P";p.style.setProperty("background","#2563eb","important");set(left,bw);await wait(600);
+ localStorage.setItem(introKey,"1");
+ }finally{menu.style.visibility="";p.textContent="P";p.style.removeProperty("background");p.style.removeProperty("transition");place();busy=false;}
+ }
+ setTimeout(intro,1000);mobileLandscape.addEventListener("change",()=>{if(!mobileLandscape.matches)setTimeout(intro,500)});
+
 }
