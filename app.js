@@ -503,8 +503,17 @@ export function selectPrivateReturn(weekNumber, dayIndex) {
     const index = weeks.findIndex(w => Number(w.dataset.week) === Number(weekNumber));
     if(index < 0 || !Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex > 4) return false;
     clearSwipePreview();
+    swipeAllowed=false;
     currentWeek=index;currentDay=dayIndex;
+    for(const week of weeks){
+        const days=week.querySelector('.days');
+        if(!days)continue;
+        days.style.removeProperty('transform');
+        days.style.transition='none';
+        days.getAnimations().forEach(animation=>animation.cancel());
+    }
     render();
+    for(const week of weeks){const days=week.querySelector('.days');if(days){void days.offsetWidth;days.style.removeProperty('transition');}}
     document.dispatchEvent(new CustomEvent('schedule:week-changed',{detail:{week:weeks[currentWeek]?.dataset.week||''}}));
     return true;
 }
