@@ -502,7 +502,7 @@ export function navigateWeekFromPanel(direction) {
 export function getPrivateSchoolPosition(){return {week:Number(weeks[currentWeek]?.dataset.week),day:currentDay};}
 
 export function selectPrivateReturn(weekNumber, dayIndex) {
-    const index = weeks.findIndex(w => Number(w.dataset.week) === Number(weekNumber));
+    const index = Array.from(weeks).findIndex(w => Number(w.dataset.week) === Number(weekNumber));
     if(index < 0 || !Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex > 4) return false;
     clearSwipePreview();
     swipeAllowed=false;
