@@ -499,12 +499,15 @@ export function navigateWeekFromPanel(direction) {
     return true;
 }
 
+export function getPrivateSchoolPosition(){return {week:Number(weeks[currentWeek]?.dataset.week),day:currentDay};}
+
 export function selectPrivateReturn(weekNumber, dayIndex) {
     const index = weeks.findIndex(w => Number(w.dataset.week) === Number(weekNumber));
     if(index < 0 || !Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex > 4) return false;
     clearSwipePreview();
     swipeAllowed=false;
     currentWeek=index;currentDay=dayIndex;
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
     for(const week of weeks){
         const days=week.querySelector('.days');
         if(!days)continue;
@@ -514,6 +517,7 @@ export function selectPrivateReturn(weekNumber, dayIndex) {
     }
     render();
     for(const week of weeks){const days=week.querySelector('.days');if(days){void days.offsetWidth;days.style.removeProperty('transition');}}
+    for(const el of [document.scrollingElement,document.body,document.querySelector('.weeks'),...weeks,...Array.from(weeks,w=>w.querySelector('.days'))])if(el)el.scrollLeft=0;
     document.dispatchEvent(new CustomEvent('schedule:week-changed',{detail:{week:weeks[currentWeek]?.dataset.week||''}}));
     return true;
 }
