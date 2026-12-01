@@ -499,6 +499,16 @@ export function navigateWeekFromPanel(direction) {
     return true;
 }
 
+export function selectPrivateReturn(weekNumber, dayIndex) {
+    const index = weeks.findIndex(w => Number(w.dataset.week) === Number(weekNumber));
+    if(index < 0 || !Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex > 4) return false;
+    clearSwipePreview();
+    currentWeek=index;currentDay=dayIndex;
+    render();
+    document.dispatchEvent(new CustomEvent('schedule:week-changed',{detail:{week:weeks[currentWeek]?.dataset.week||''}}));
+    return true;
+}
+
 export function getDisplayedWeekNumber() {
     return weeks[currentWeek]?.dataset.week || '';
 }
