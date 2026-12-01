@@ -128,7 +128,7 @@ export async function loadAllHomework() {
                 doc.data();
 
             if (
-                data.studentId !==
+                data.lessonId === "" || data.studentId !==
                 studentId
             ) {
                 return;
