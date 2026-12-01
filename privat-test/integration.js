@@ -47,6 +47,12 @@ let privateRecords=[];let overlayQueued=false;
  localStorage.setItem(introKey,"1");
  }finally{menu.style.visibility="";p.textContent="P";p.style.removeProperty("background");p.style.removeProperty("transition");place();busy=false;}
  }
- setTimeout(intro,1000);mobileLandscape.addEventListener("change",()=>{if(!mobileLandscape.matches)setTimeout(intro,500)});
+ function scheduleIntroAfterLoading(){
+ const overlay=document.getElementById("loadingOverlay");
+ const visible=()=>overlay&&!overlay.hidden&&getComputedStyle(overlay).display!=="none"&&getComputedStyle(overlay).visibility!=="hidden"&&Number(getComputedStyle(overlay).opacity)>0;
+ if(visible()){requestAnimationFrame(scheduleIntroAfterLoading);return;}
+ setTimeout(intro,1000);
+ }
+ scheduleIntroAfterLoading();mobileLandscape.addEventListener("change",()=>{if(!mobileLandscape.matches)setTimeout(intro,500)});
 
 }
