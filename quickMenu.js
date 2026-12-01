@@ -521,14 +521,14 @@ quickDisplayStyle.textContent = `
   .quick-desktop-week-nav[hidden] { display:none!important; }
   .quick-desktop-week-nav {
     position:fixed; right:8px; top:50%; transform:translateY(-50%);
-    z-index:325; width:62px; box-sizing:border-box;
+    z-index:325; width:48px; box-sizing:border-box;
     display:flex; flex-direction:column; align-items:center; gap:7px;
-    padding:9px 7px; border-radius:15px;
+    padding:9px 5px; border-radius:15px;
     background:rgba(235,242,251,.78); border:1px solid rgba(120,145,175,.35);
     box-shadow:0 5px 18px rgba(30,55,85,.11); backdrop-filter:blur(6px);
   }
   .quick-week-arrow {
-    width:46px; height:43px; margin:0; padding:0; border-radius:10px;
+    width:36px; height:43px; margin:0; padding:0; border-radius:10px;
     border:1px solid #cad7e8; background:rgba(255,255,255,.82);
     color:#365577; font-size:21px; cursor:pointer;
   }
