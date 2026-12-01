@@ -242,7 +242,7 @@ const blockCourseHtml = (!teacherMode && availableBlockCourses.length > 0)
             style="width:100%; margin-bottom:10px;">
 
         <option value="" ${!savedBlockCourse ? "selected" : ""}>
-            Velg fag
+            Ingen
         </option>
 
         ${availableBlockCourses.map(course =>
@@ -445,6 +445,32 @@ ${
     if (!teacherBlockMissing) attachPlanToModal(document.getElementById("homeworkModal"), {classId,subject,lessonId,week:Number(week),weekday:Number(weekday),startTime,blockCourseId:(teacherMode ? blockCourse?.id : savedBlockCourse?.id) || null}, teacherHomeworkText);
 
     const blockCourseSelect = document.getElementById("blockCourseSelect");
+    if (blockCourseSelect) {
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.setAttribute("aria-haspopup", "dialog");
+        trigger.style.cssText = "width:100%;min-height:44px;margin:0 0 10px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;box-shadow:none;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px";
+        const title = document.createElement("span");
+        const arrow = document.createElement("span"); arrow.textContent = "⌄"; arrow.setAttribute("aria-hidden","true");
+        const sync = () => { const course=availableBlockCourses.find(c=>c.id===blockCourseSelect.value); title.textContent=course?course.subject+(course.teacherName?" ("+course.teacherName+")":""):"Ingen – velg fag"; trigger.disabled=blockCourseSelect.disabled; };
+        trigger.append(title,arrow); blockCourseSelect.hidden=true; blockCourseSelect.style.display="none"; blockCourseSelect.after(trigger); sync();
+        new MutationObserver(sync).observe(blockCourseSelect,{attributes:true,attributeFilter:["disabled"]});
+        trigger.onclick=()=>{
+            if(document.getElementById("studentCoursePicker"))return;
+            const dialog=document.createElement("dialog");dialog.id="studentCoursePicker";dialog.setAttribute("aria-labelledby","studentCoursePickerTitle");
+            dialog.style.cssText="position:fixed;inset:0;margin:auto;width:min(92vw,440px);max-height:calc(100dvh - 24px);box-sizing:border-box;border:0;border-radius:16px;padding:16px;background:#fff;color:#334155;box-shadow:0 18px 60px #0004;overflow:hidden";
+            dialog.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><h2 id="studentCoursePickerTitle" style="margin:0;font-size:19px">Velg fag</h2><button type="button" aria-label="Lukk" style="width:36px;height:36px;min-width:36px;margin:0;padding:0;background:transparent;color:#334155;box-shadow:none;font-size:25px">×</button></div><div style="font-size:13px;color:#64748b;margin-bottom:10px">Velg faget du har i denne blokken.</div><div data-course-list style="overflow:auto;max-height:min(65dvh,520px);overscroll-behavior:contain;display:grid;gap:5px"></div>';
+            const list=dialog.querySelector("[data-course-list]");
+            const add=(id,subject,teacher)=>{
+                const button=document.createElement("button");button.type="button";const selected=id===blockCourseSelect.value;button.setAttribute("aria-pressed",String(selected));button.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;min-height:44px;margin:0;padding:8px 11px;text-align:left;border:1px solid "+(selected?"#175c40":"#e2e8f0")+";border-radius:9px;background:"+(selected?"#e8f3ed":"#f8fafc")+";color:#334155;box-shadow:none;white-space:normal";
+                const words=document.createElement("span");const name=document.createElement("strong");name.style.cssText="display:block;font-size:15px";name.textContent=subject;words.append(name);if(teacher){const sub=document.createElement("small");sub.style.cssText="display:block;font-size:12px;color:#64748b";sub.textContent=teacher;words.append(sub)}button.append(words);if(selected){const check=document.createElement("span");check.textContent="✓";check.style.color="#175c40";button.append(check)}
+                button.onclick=()=>{dialog.close();if(id===blockCourseSelect.value)return;blockCourseSelect.value=id;sync();blockCourseSelect.dispatchEvent(new Event("change",{bubbles:true}));};list.append(button);
+            };
+            add("","Ingen","Ikke velg fag i denne blokken");
+            [...availableBlockCourses].sort((a,b)=>String(a.subject).localeCompare(String(b.subject),"nb",{numeric:true})).forEach(c=>add(c.id,c.subject,c.teacherName));
+            dialog.querySelector("button").onclick=()=>dialog.close();dialog.addEventListener("close",()=>{dialog.remove();trigger.focus()},{once:true});document.body.append(dialog);dialog.showModal();
+        };
+    }
     blockCourseSelect?.addEventListener("change", async () => {
         const studentId = localStorage.getItem("studentId");
         const selectedId = blockCourseSelect.value;
