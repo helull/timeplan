@@ -14,8 +14,6 @@ import { loadTentamens } from './tentamenService.js';
 import { loadStudentsBlockCourseMap } from './studentBlockCourseService.js';
 import { isTeacher } from './teacher.js';
 
-const WEEK_ENDS = [40, 52, 8, 18];
-const DAYS = ['Man', 'Tir', 'Ons', 'Tor', 'Fre'];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = v => String(v ?? '').trim().toLocaleLowerCase('nb-NO');
 
@@ -31,13 +29,6 @@ function mondayOfWeek(year, week) {
     const d = new Date(Date.UTC(year, 0, 4));
     d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + (week - 1) * 7);
     return d;
-}
-function lastIsoWeek(year) { return isoWeek(new Date(year, 11, 28)).week; }
-function futureEndpoint(current, endWeek) {
-    let year = current.year;
-    if (endWeek < current.week || endWeek > lastIsoWeek(year)) year++;
-    while (endWeek > lastIsoWeek(year)) year++;
-    return {year, week:endWeek};
 }
 function weeksBetween(start, end) {
     const out = [];
@@ -131,68 +122,49 @@ function makeCells(weeks, schedule, examMap, blockExams, tentamens, grade, perso
 }
 
 export async function openProveplan() {
-    if (document.getElementById('proveplanModal')) return;
+    if (document.getElementById('proveplanModal') || document.getElementById('vurderingstrykk')) return;
     const classId = localStorage.getItem('classId');
     if (!classId) { alert('Velg klasse først.'); return; }
     const grade = `VG${classId.charAt(0)}`;
-    const current = isoWeek(new Date());
+    const mobile = matchMedia('(pointer:coarse)').matches;
+    const landscape = matchMedia('(orientation: landscape)');
     const modal = document.createElement('div');
     modal.id = 'proveplanModal';
     modal.className = 'modal proveplan-overlay';
-    modal.innerHTML = `<section class="modal-card proveplan-card" role="dialog" aria-modal="true" aria-label="Prøveplan">
-        <header class="proveplan-header"><h2>Prøveplan · ${esc(classId)}</h2><button type="button" id="proveplanClose" aria-label="Lukk">✕</button></header>
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><label class="proveplan-choice">Til og med <select id="proveplanEnd"></select></label>
-        ${isTeacher() && !matchMedia('(pointer:coarse)').matches ? '<button type="button" id="openVurderingstrykk" style="width:auto!important;min-height:28px!important;padding:4px 10px!important;margin:0!important;align-self:center;font-size:12px!important">Vurderingstrykk</button>' : ""}
-        </div>
-        <div class="proveplan-scroll" id="proveplanBody">Henter prøver …</div>
-    </section>`;
+    modal.innerHTML = `<section class="modal-card proveplan-card" role="dialog" aria-modal="true" aria-label="Prøveplan"><header class="proveplan-header"><h2>Prøveplan · ${esc(classId)}</h2><button type="button" id="proveplanClose" aria-label="Lukk">✕</button></header><div id="proveplanBody" role="status" style="padding:16px;text-align:center"></div></section>`;
     document.body.appendChild(modal);
-    modal.querySelector('#openVurderingstrykk')?.addEventListener('click',()=>import('./vurderingstrykk.js?v=13').then(m=>m.openVurderingstrykk()).catch(e=>alert('Kunne ikke åpne Vurderingstrykk: '+e.message)));
-    let cleanup=()=>{};const close = () => {cleanup();modal.remove();};
-    modal.querySelector('#proveplanClose').addEventListener('click', close);
+    const body = modal.querySelector('#proveplanBody');
+    let opening = false, dataPromise = null;
+    const close = () => { landscape.removeEventListener('change', advance); document.removeEventListener('keydown', key); modal.remove(); };
+    const key = e => { if (e.key === 'Escape') close(); };
+    modal.querySelector('#proveplanClose').onclick = close;
     modal.addEventListener('click', e => { if (e.target === modal) close(); });
-    const select = modal.querySelector('#proveplanEnd');
-    const endpoints = WEEK_ENDS.map(week => futureEndpoint(current, week)).sort((a,b) =>
-        mondayOfWeek(a.year,a.week) - mondayOfWeek(b.year,b.week));
-    for (const e of endpoints) {
-        const opt = document.createElement('option');
-        opt.value = `${e.year}-${e.week}`;
-        opt.textContent = `uke ${e.week}${e.year !== current.year ? ` (${e.year})` : ''}`;
-        select.appendChild(opt);
-    }
-    try {
-        const [schedule, exams, blockExams, tentamens, personalHomework, courseMap] = await Promise.all([
-            loadSchedule(classId), loadAllExamFlags(), loadAllBlockExams(), loadTentamens(),
-            isTeacher() ? Promise.resolve({}) : loadAllHomework(), loadStudentsBlockCourseMap()
-        ]);
+    document.addEventListener('keydown', key);
+    async function advance() {
         if (!modal.isConnected) return;
-        const body = modal.querySelector('#proveplanBody');
-        const draw = () => {
-            const [year, week] = select.value.split('-').map(Number);
-            const rows = makeCells(weeksBetween(current, {year,week}), schedule, exams, blockExams, tentamens, grade, personalHomework, courseMap);
-            body.innerHTML = `<table class="proveplan-table"><thead><tr><th>Uke</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${rows.map(r =>
-                `<tr><th scope="row">${r.week}${r.year !== current.year ? `<small> ${r.year}</small>` : ''}</th>${r.cells.map(c=>`<td>${c.map(item => {
-                    const origin = item.teacher === true ? 'Lærer' : item.teacher === false ? 'Elev' : 'Ukjent opphav';
-                    const mark = item.teacher === true ? '●' : item.teacher === false ? '○' : '';
-                    const cls = item.kind === 'efp' ? ' proveplan-efp' : '';
-                    return `<span class="proveplan-subject${cls}" title="${esc(origin)}">${mark ? `<span class="proveplan-origin" aria-label="${origin}">${mark}</span>` : ''}${esc(item.label)}</span>`;
-                }).join('')}</td>`).join('')}</tr>`
-            ).join('')}</tbody></table>`;
-        };
-        select.addEventListener('change', draw);
-        draw();
-        const mobile=matchMedia('(pointer:coarse)').matches, landscape=matchMedia('(orientation: landscape)');
-        const toggle=document.createElement('button');toggle.type='button';toggle.textContent=mobile?'↻ Snu for 3D':'3D';toggle.style.cssText='width:auto!important;margin:0!important;padding:4px 10px!important;font-size:12px!important';
-        select.parentElement.after(toggle);
-        let opening=false,opened=false,plan=null;
-        const open3D=async()=>{if(opening||opened||!modal.isConnected)return;opening=true;try{const m=await import('./vurderingstrykk.js?v=12');if(!modal.isConnected||(mobile&&!landscape.matches))return;plan={classId,start:plan?.start||(()=>{const d=new Date();if(d.getDay()===6)d.setDate(d.getDate()+2);else if(d.getDay()===0)d.setDate(d.getDate()+1);return d})(),getRows(date){plan.start=new Date(date);const first=isoWeek(date);const endDate=new Date(date);endDate.setDate(endDate.getDate()+49);return makeCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,tentamens,grade,personalHomework,courseMap)},onClose(){opened=false;if(plan.dismiss)close()}};opened=true;await m.openVurderingstrykk(plan);if(!document.getElementById('vurderingstrykk'))opened=false;}catch(e){opened=false;console.error(e);alert('Kunne ikke åpne 3D-visning.')}finally{opening=false}};
-        const rotate=()=>{if(mobile&&landscape.matches)open3D()};
-        toggle.onclick=()=>mobile?alert('Snu telefonen til landskapsmodus for 3D-visning.'):open3D();
-        landscape.addEventListener('change',rotate);
-        cleanup=()=>landscape.removeEventListener('change',rotate);
-        rotate();
-    } catch (err) {
-        console.error('Prøveplan:', err);
-        if (modal.isConnected) modal.querySelector('#proveplanBody').textContent = 'Kunne ikke hente prøveplanen.';
+        if (mobile && !landscape.matches) { body.textContent = 'Snu telefonen for å se prøveplanen.'; return; }
+        if (opening) return;
+        opening = true;
+        body.textContent = 'Henter prøver …';
+        try {
+            dataPromise ||= Promise.all([
+                loadSchedule(classId), loadAllExamFlags(), loadAllBlockExams(), loadTentamens(),
+                isTeacher() ? Promise.resolve({}) : loadAllHomework(), loadStudentsBlockCourseMap(),
+                import('./vurderingstrykk.js?v=14')
+            ]);
+            const [schedule, exams, blockExams, tentamens, personalHomework, courseMap, m] = await dataPromise;
+            if (!modal.isConnected) return;
+            if (mobile && !landscape.matches) { body.textContent = 'Snu telefonen for å se prøveplanen.'; return; }
+            const plan = {classId,start:(()=>{const d=new Date();if(d.getDay()===6)d.setDate(d.getDate()+2);else if(d.getDay()===0)d.setDate(d.getDate()+1);return d})(),getRows(date){plan.start=new Date(date);const first=isoWeek(date);const endDate=new Date(date);endDate.setDate(endDate.getDate()+49);return makeCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,tentamens,grade,personalHomework,courseMap)},onClose:close};
+            await m.openVurderingstrykk(plan);
+            if (document.getElementById('vurderingstrykk')) close();
+            else if (modal.isConnected) body.textContent = 'Kunne ikke åpne prøveplanen. Lukk og prøv igjen.';
+        } catch (err) {
+            console.error('Prøveplan:', err);
+            dataPromise = null;
+            if (modal.isConnected) body.textContent = 'Kunne ikke hente prøveplanen. Lukk og prøv igjen.';
+        } finally { opening = false; }
     }
+    landscape.addEventListener('change', advance);
+    await advance();
 }
