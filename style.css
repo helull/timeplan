@@ -933,7 +933,7 @@ h1{
     cursor:pointer;
 }
 
-.homework-button:hover{
+.homework-button:hover,.homework-button.pencil-intro-active{
 
     background:
         rgba(
