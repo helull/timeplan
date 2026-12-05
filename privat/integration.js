@@ -53,7 +53,7 @@ let privateRecords=[];let overlayQueued=false;
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  busy=true;
  const r=menu.getBoundingClientRect();
- try{p.style.setProperty("transition","none","important");await animateMode(p,menu,true,true);const firstCleanup=p._introCleanup;p.style.left=r.left+"px";await wait(400);const second=animateMode(p,menu,false,true);firstCleanup?.(false);await second;localStorage.setItem(introKey,"1");}finally{menu.style.opacity="";menu.style.visibility="";p.textContent="P";p.style.removeProperty("color");place();p.style.setProperty("transition","none","important");p._introCleanup?.();p.style.removeProperty("opacity");void p.offsetWidth;p.style.removeProperty("transition");busy=false;}
+ try{p.style.setProperty("transition","none","important");await animateMode(p,menu,true,true);const firstCleanup=p._introCleanup;p.style.left=r.left+"px";await wait(400);const second=animateMode(p,menu,false,true);firstCleanup?.(false);await second;localStorage.setItem(introKey,"1");}finally{menu.style.opacity="";menu.style.visibility="";p.textContent="P";p.style.removeProperty("color");place();p.style.setProperty("transition","none","important");p._introCleanup?.();p.style.removeProperty("opacity");void p.offsetWidth;p.style.removeProperty("transition");busy=false;window.dispatchEvent(new Event("private-intro-finished"));}
  }
  function scheduleIntroAfterLoading(){
  const overlay=document.getElementById("loadingOverlay");
