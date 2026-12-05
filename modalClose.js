@@ -30,3 +30,34 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
   else start();
 })();
+
+(() => {
+const style=document.createElement('style');
+style.textContent=`
+html body .modal{background:rgba(15,23,42,.30);backdrop-filter:none;-webkit-backdrop-filter:none}
+html body .modal :is(.modal-card,.homework-viewer-card){background:#f9fbff!important}
+html body .modal :is(.modal-card,.homework-viewer-card) button.modal-close-icon,
+html body .modal .modal-card #proveplanClose,
+html body #closeHomeworkViewer,html body #closeTeacherHomeworkViewer,
+html body #timeplanInfoModal .timeplan-info-card #timeplanInfoClose,
+html body #blockExamPinViewer .block-pin-header button[aria-label="Lukk"],
+html body #oneNoteEditor button[data-close]{
+width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
+border:0!important;background:transparent!important;color:#263a53!important;box-shadow:none!important;
+font-size:0!important;padding:0!important;cursor:pointer;user-select:none;
+}
+.unified-close{position:relative}
+.unified-close::before,.unified-close::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;border-radius:2px;background:currentColor;pointer-events:none}
+.unified-close::before{transform:translate(-50%,-50%) rotate(45deg)}
+.unified-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.unified-close svg{visibility:hidden}
+button{user-select:none;-webkit-user-select:none}
+.unified-close:focus-visible{outline:2px solid #2563eb!important;outline-offset:2px}
+`;
+document.head.append(style);
+const selector='.modal-close-icon,#proveplanClose,#closeHomeworkViewer,#closeTeacherHomeworkViewer,#timeplanInfoClose,#blockExamPinViewer .block-pin-header button[aria-label="Lukk"],#oneNoteEditor button[data-close]';
+function decorate(){document.querySelectorAll(selector).forEach(b=>{if(b.classList.contains('unified-close'))return;b.classList.add('unified-close');b.setAttribute('aria-label','Lukk vinduet');b.setAttribute('title','Lukk');});}
+let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;decorate()})}
+function start(){decorate();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
