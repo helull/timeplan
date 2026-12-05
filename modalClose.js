@@ -54,12 +54,12 @@ html body button.unified-corner.unified-close{position:absolute!important;top:8p
 .unified-close::before{transform:translate(-50%,-50%) rotate(45deg)}
 .unified-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .unified-close svg{visibility:hidden}
-button{user-select:none;-webkit-user-select:none}
+.lesson,.lesson *{cursor:pointer!important} button{user-select:none;-webkit-user-select:none}
 .unified-close:focus-visible{outline:2px solid #2563eb!important;outline-offset:2px}
 `;
 document.head.append(style);
 const selector='#vurderingstrykk button[data-close],.modal-close-icon,#proveplanClose,#closeHomeworkViewer,#closeTeacherHomeworkViewer,#timeplanInfoClose,#blockExamPinViewer .block-pin-header button[aria-label="Lukk"],#oneNoteEditor button[data-close]';
-function decorate(){document.querySelectorAll(selector).forEach(b=>{if(b.classList.contains('unified-close'))return;b.classList.add('unified-close');b.setAttribute('aria-label','Lukk vinduet');b.setAttribute('title','Lukk');});}
+function decorate(){for(const heading of document.querySelectorAll('h1,h2,h3,h4')){if(heading.textContent.trim()!=='Velg fag')continue;for(const b of heading.parentElement.querySelectorAll('button')){if(/^[×✕✖✗xX]$/.test(b.textContent.trim())||b.getAttribute('aria-label')==='Lukk'){b.classList.add('unified-close');}}}document.querySelectorAll(selector).forEach(b=>{if(b.classList.contains('unified-close'))return;b.classList.add('unified-close');b.setAttribute('aria-label','Lukk vinduet');b.setAttribute('title','Lukk');});}
 let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;decorate()})}
 function start(){decorate();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
