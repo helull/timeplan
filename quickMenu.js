@@ -25,7 +25,7 @@ if (trigger) {
       <button type="button" class="quick-menu-action quick-info-action" id="quickInfo" aria-label="Informasjon" title="Informasjon"><span class="quick-info-mark" aria-hidden="true">?</span></button>
       <button type="button" class="quick-menu-action quick-display-action" id="quickDisplay" title="Endre visning av lærer og rom" aria-label="Endre visning"><span class="quick-display-icon" aria-hidden="true">◉</span><span class="quick-display-label">Begge</span></button>
       <button type="button" class="quick-menu-action quick-class-action" id="quickClass" aria-haspopup="listbox" aria-expanded="false" title="Bytt klasse" hidden>♧ <span class="quick-class-label">Klasse</span>⌄</button>
-      <button type="button" class="quick-menu-action" id="quickMore" aria-label="Mer" title="Flere valg"><span aria-hidden="true" style="font-size:1.3em;line-height:1">⋯</span></button>`;
+      <button type="button" class="quick-menu-action" id="quickMore" aria-label="Lærer og innstillinger" title="Lærer og innstillinger"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18M8 2v6M16 9v6M9 16v6"/></svg></button>`;
     trigger.insertAdjacentElement('afterend', menu);
     const refreshButton = menu.querySelector('#quickRefresh');
     refreshButton.addEventListener('click', () => {
@@ -212,6 +212,7 @@ if (trigger) {
     }
     function refreshTeacherControls() {
         classButton.hidden = !isTeacher();
+        menu.querySelector('#quickMore').classList.toggle('teacher-active',isTeacher());
         updateClassLabel();
         if (!isTeacher()) hideClassPanel();
     }
@@ -394,7 +395,7 @@ if (trigger) {
         trigger.classList.remove('is-open');
         trigger.setAttribute('aria-expanded', 'false');
         trigger.setAttribute('aria-label', 'Åpne hurtigmeny');
-        trigger.textContent = '☰';
+        trigger.textContent = '';
     };
     const toggle = () => {
         const opening = !menu.classList.contains('is-open');
@@ -407,7 +408,7 @@ if (trigger) {
         trigger.classList.toggle('is-open', opening);
         trigger.setAttribute('aria-expanded', String(opening));
         trigger.setAttribute('aria-label', opening ? 'Lukk hurtigmeny' : 'Åpne hurtigmeny');
-        trigger.textContent = opening ? '×' : '☰';
+        trigger.textContent = '';
     };
 
     // Velkomstinformasjon ved første menyåpning, lagret på lærerprofilen.
@@ -540,9 +541,7 @@ quickDisplayStyle.textContent = `
   /* Lærermodus: diskret ramme, ikke rød bakgrunn. */
   #menuButton.teacher-mode.menu-button,
   #menuButton.teacher-mode.menu-button.is-open {
-    background: #edf3fb !important;
-    color: #963f46 !important;
-    border: 2px solid #b7656a !important;
+    background:transparent!important;color:#253858!important;border:0!important;
   }
   .quick-menu-actions .quick-class-action[hidden] { display:none !important; }
   .quick-class-panel[hidden] { display:none !important; }
@@ -623,3 +622,13 @@ quickDisplayStyle.textContent = `
   }
 `;
 document.head.appendChild(quickDisplayStyle);
+const iconStyle=document.createElement('style');
+iconStyle.textContent=`
+html body #menuButton.menu-button{width:44px!important;height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#253858!important;font-size:0!important;user-select:none}
+#menuButton::before,#menuButton::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;border-radius:2px;background:currentColor;transition:transform .45s cubic-bezier(.65,0,.25,1);pointer-events:none}
+#menuButton::before{transform:translate(-50%,-5px)}#menuButton::after{transform:translate(-50%,3px)}
+#menuButton.is-open::before{transform:translate(-50%,-50%) rotate(45deg)}#menuButton.is-open::after{transform:translate(-50%,-50%) rotate(-45deg)}
+#quickMore{color:#253858!important;background:transparent!important;box-shadow:none!important;min-width:44px!important;min-height:44px!important;padding:0!important;justify-content:center}
+#quickMore.teacher-active{color:#176b59!important}
+@media(prefers-reduced-motion:reduce){#menuButton::before,#menuButton::after{transition:none}}
+`;document.head.append(iconStyle);
