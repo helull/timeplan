@@ -46,6 +46,9 @@ width:44px!important;min-width:44px!important;height:44px!important;min-height:4
 border:0!important;background:transparent!important;color:#263a53!important;box-shadow:none!important;
 font-size:0!important;padding:0!important;cursor:pointer;user-select:none;
 }
+html body #timeplanInfoModal .timeplan-info-card #timeplanInfoClose{position:relative!important;flex:none}
+html body #vurderingstrykk button[data-close],html body button.unified-close.unified-close{position:relative;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#263a53!important;font-size:0!important;padding:0!important}
+html body button.unified-corner.unified-close{position:absolute!important;top:8px!important;right:8px!important;margin:0!important;z-index:5}
 .unified-close{position:relative}
 .unified-close::before,.unified-close::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;border-radius:2px;background:currentColor;pointer-events:none}
 .unified-close::before{transform:translate(-50%,-50%) rotate(45deg)}
@@ -55,7 +58,7 @@ button{user-select:none;-webkit-user-select:none}
 .unified-close:focus-visible{outline:2px solid #2563eb!important;outline-offset:2px}
 `;
 document.head.append(style);
-const selector='.modal-close-icon,#proveplanClose,#closeHomeworkViewer,#closeTeacherHomeworkViewer,#timeplanInfoClose,#blockExamPinViewer .block-pin-header button[aria-label="Lukk"],#oneNoteEditor button[data-close]';
+const selector='#vurderingstrykk button[data-close],.modal-close-icon,#proveplanClose,#closeHomeworkViewer,#closeTeacherHomeworkViewer,#timeplanInfoClose,#blockExamPinViewer .block-pin-header button[aria-label="Lukk"],#oneNoteEditor button[data-close]';
 function decorate(){document.querySelectorAll(selector).forEach(b=>{if(b.classList.contains('unified-close'))return;b.classList.add('unified-close');b.setAttribute('aria-label','Lukk vinduet');b.setAttribute('title','Lukk');});}
 let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;decorate()})}
 function start(){decorate();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}
