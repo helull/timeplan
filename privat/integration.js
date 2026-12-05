@@ -7,22 +7,23 @@ async function animateMode(el,menu,forward,intro=false){
  const word=intro?(forward?"Private aktiviteter":"Skoleaktiviteter"):(forward?"Privat":"Skole");
  const first=forward?"P":"S", last=forward?"S":"P";
  const layer=document.createElement("span");Object.assign(layer.style,{position:"fixed",top:r.top+"px",height:r.height+"px",display:"flex",alignItems:"center",whiteSpace:"nowrap",font:"700 21px "+getComputedStyle(el).fontFamily,color,zIndex:"100001",pointerEvents:"none",lineHeight:"normal"});document.body.append(layer);
+ const ring=document.createElement("span");Object.assign(ring.style,{position:"fixed",top:(r.top+(r.height-32)/2)+"px",height:"32px",border:"1.5px solid "+color,borderRadius:"16px",boxSizing:"border-box",pointerEvents:"none",zIndex:"100000"});document.body.append(ring);
  const measure=t=>{layer.textContent=t;return layer.getBoundingClientRect().width};const f=measure(first),full=measure(word),l=measure(last);
  const draw=(t,x,visible,reverse=false)=>{layer.textContent=t;layer.style.left=x+"px";const w=layer.getBoundingClientRect().width;layer.style.clipPath=reverse?"inset(0 0 0 "+Math.max(0,w-visible)+"px)":"inset(0 "+Math.max(0,w-visible)+"px 0 0)";};
  const tween=(ms,fn)=>new Promise(resolve=>{let zero;function tick(now){zero??=now;const t=Math.min(1,(now-zero)/ms);fn(t*t*(3-2*t));if(t<1)requestAnimationFrame(tick);else resolve()}requestAnimationFrame(tick)});
- const duration=intro?600:500,hold=intro?800:200;
+ const duration=intro?600:500,hold=intro?800:200;const pad=16-f/2;let rx=start-16,rw=32;const outline=(x,w,c)=>{rx=x;rw=w;ring.style.left=x+"px";ring.style.width=w+"px";ring.style.borderColor=c;};outline(rx,rw,color);
  el.style.setProperty("opacity","0","important");if(menu){menu.style.transition="none";menu.style.opacity=forward?"1":"0";}
- try{await tween(duration,t=>{const v=f+(full-f)*t;if(forward){draw(word,Math.min(start-f/2,right-v),v);if(menu)menu.style.opacity=1-t;}else{const x=start-f/2-(full-f)*t;draw(word,x,v);}});await wait(hold);
- const x0=forward?Math.min(start-f/2,right-full):start-f/2-(full-f);
- await tween(duration,t=>{layer.style.color=next;draw(last,(x0+f/2)*(1-t)+end*t-l/2,l);if(menu&&!forward)menu.style.opacity=t;});
- }finally{layer.remove();el.style.removeProperty("opacity");}
+ try{await tween(duration,t=>{const v=f+(full-f)*t;const w=32+(Math.max(32,full+2*pad)-32)*t;const x=forward?Math.min(start-16,right-w):start+16-w;outline(x,w,color);draw(word,x+pad,v);if(forward&&menu)menu.style.opacity=1-t;});await wait(hold);
+ const x0=rx,w0=rw;
+ await tween(duration,t=>{const x=x0+(end-16-x0)*t,w=w0+(32-w0)*t;outline(x,w,t<.5?color:next);if(t<.5){layer.style.color=color;draw(word,x+pad,Math.max(0,w-2*pad));layer.style.opacity=1-2*t;}else{layer.style.color=next;draw(last,x+w/2-l/2,l);layer.style.opacity=2*t-1;}if(menu&&!forward)menu.style.opacity=t;});
+ }finally{ring.remove();layer.remove();el.style.removeProperty("opacity");}
 }
 
 let studentId;try{studentId=await resolveStudentId()}catch{}
 if(studentId&&menu){
  const navigation=await import("../app.js");
  const mobileLandscape=matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 600px)");
- const p=document.createElement("button");p.type="button";p.textContent="P";p.setAttribute("aria-label","Bytt til Privat");p.className="menu-button";p.id="privateModeButton";const css=document.createElement("style");css.textContent=`#privateModeButton{box-sizing:border-box!important;background:transparent!important;color:#315b96!important;border:0!important;box-shadow:none!important;font-weight:700;display:grid!important;place-items:center!important;line-height:1!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;opacity:1;transform:translateX(0);transition:width .3s,left .3s,opacity .25s,transform .3s!important}body.private-mobile-landscape #privateModeButton,body.quick-display-menu-open #privateModeButton,body.private-dialog-open #privateModeButton{opacity:0!important;visibility:hidden;pointer-events:none;transform:translateX(8px);transition:none!important}@media(prefers-reduced-motion:reduce){#privateModeButton{transition:none!important}}`;document.head.append(css);
+ const p=document.createElement("button");p.type="button";p.textContent="P";p.setAttribute("aria-label","Bytt til Privat");p.className="menu-button";p.id="privateModeButton";const css=document.createElement("style");css.textContent=`#privateModeButton{box-sizing:border-box!important;background:transparent!important;color:#315b96!important;border:0!important;box-shadow:none!important;font-weight:700;display:grid!important;place-items:center!important;line-height:1!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;opacity:1;transform:translateX(0);transition:width .3s,left .3s,opacity .25s,transform .3s!important}#privateModeButton::after{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;box-sizing:border-box;border:1.5px solid currentColor;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}body.private-mobile-landscape #privateModeButton,body.quick-display-menu-open #privateModeButton,body.private-dialog-open #privateModeButton{opacity:0!important;visibility:hidden;pointer-events:none;transform:translateX(8px);transition:none!important}@media(prefers-reduced-motion:reduce){#privateModeButton{transition:none!important}}`;document.head.append(css);
  const frame=document.createElement("iframe");frame.title="Privat timeplan";frame.hidden=true;
  Object.assign(frame.style,{position:"fixed",inset:"0",width:"100%",height:"100%",border:"0",zIndex:"100000",background:"#e4ebf0"});
  document.body.append(p,frame);
