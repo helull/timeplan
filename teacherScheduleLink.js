@@ -121,7 +121,7 @@ export async function openTeacherLinkDialog({force=false,onSaved}={}) {
   backdrop.style.cssText='position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.55);padding:16px;box-sizing:border-box';
   const panel=document.createElement('div');
   panel.style.cssText='background:#fff;color:#172033;border-radius:16px;padding:20px;max-width:520px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 15px 45px #0003';
-  const heading=document.createElement('h2');heading.textContent='Knytt deg til timeplanen';heading.style.margin='0 0 12px';panel.append(heading);
+  const heading=document.createElement('h2');heading.textContent='Knytt deg til timeplanen';heading.style.margin='0 0 12px';panel.append(heading);if(force){panel.style.position='relative';heading.style.paddingRight='44px';const cancel=document.createElement('button');cancel.type='button';cancel.className='unified-close unified-corner';cancel.setAttribute('aria-label','Avbryt');cancel.title='Avbryt';cancel.onclick=()=>backdrop.remove();panel.append(cancel);}
   const info=document.createElement('p');info.textContent='Bekreft navnet ditt i skolens timeplan. Dette endrer ikke innloggingen.';panel.append(info);
   const main=document.createElement('div');panel.append(main);
   const status=document.createElement('p');status.setAttribute('role','alert');status.style.cssText='color:#b91c1c;font-size:14px';panel.append(status);
@@ -178,7 +178,6 @@ export async function openTeacherLinkDialog({force=false,onSaved}={}) {
     const later=document.createElement('button');later.type='button';later.textContent='Gjør det senere';later.style.cssText='border:0;background:transparent;color:#475569;text-decoration:underline;cursor:pointer;padding:4px';later.onclick=()=>save('senere');secondary.append(later);
     // Behold eksisterende status 'ingen', men bruk en mer presis tekst i grensesnittet.
     const none=document.createElement('button');none.type='button';none.textContent='Ikke knytt til importert timeplan';none.style.cssText='border:0;background:transparent;color:#475569;text-decoration:underline;cursor:pointer;padding:4px';none.onclick=()=>save('ingen');secondary.append(none);
-    if(force){const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Avbryt';cancel.style.cssText='border:0;background:transparent;color:#475569;text-decoration:underline;cursor:pointer;padding:4px';cancel.onclick=()=>backdrop.remove();secondary.append(cancel);}
     panel.append(secondary);
   }
   async function save(statusValue,name='') {
