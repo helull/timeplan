@@ -64,3 +64,28 @@ let pending=false;function schedule(){if(pending)return;pending=true;requestAnim
 function start(){decorate();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
+
+(() => {
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ let running=false,psFinished=false;
+ window.addEventListener("private-intro-finished",()=>{psFinished=true});
+ async function check(){
+  if(running||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const teacher=localStorage.getItem("userType")==="teacher";
+  const id=localStorage.getItem(teacher?"teacherId":"studentId");
+  if(!id)return;
+  const key="pencil-intro-v1:"+(teacher?"teacher:":"student:")+id;
+  if(localStorage.getItem(key))return;
+  const overlay=document.getElementById("loadingOverlay");
+  if(overlay&&!overlay.hidden&&getComputedStyle(overlay).display!=="none"&&getComputedStyle(overlay).visibility!=="hidden"&&Number(getComputedStyle(overlay).opacity)>0)return;
+  if(!teacher&&!psFinished&&!localStorage.getItem("private-intro-v1:"+id)&&!matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 600px)").matches&&new URLSearchParams(location.search).get("privat")!=="0")return;
+  const visible=()=>[...document.querySelectorAll(".lesson .homework-button[data-lesson]")].filter(b=>{const r=b.getBoundingClientRect();return !b.hidden&&getComputedStyle(b).visibility==="visible"&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth});
+  if(!visible().length)return;
+  running=true;
+  await sleep(teacher?1000:500);
+  if(document.querySelector("body.private-dialog-open,body.quick-display-menu-open")||document.querySelector('iframe[title="Privat timeplan"]')?.style.visibility==="visible"){running=false;return}
+  const buttons=visible();if(!buttons.length){running=false;return}
+  try{for(let i=0;i<3;i++){buttons.forEach(b=>b.classList.add("pencil-intro-active"));await sleep(250);buttons.forEach(b=>b.classList.remove("pencil-intro-active"));await sleep(250)}localStorage.setItem(key,"1");}finally{buttons.forEach(b=>b.classList.remove("pencil-intro-active"));running=false}
+ }
+ setInterval(()=>{check().catch(()=>{})},500);
+})();
