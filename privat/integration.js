@@ -16,7 +16,7 @@ async function animateMode(el,menu,forward,intro=false){
  try{await tween(duration,t=>{const v=f+(full-f)*t;const w=32+(Math.max(32,full+2*pad)-32)*t;const x=forward?Math.min(start-16,right-w):start+16-w;outline(x,w,color);draw(word,x+pad,v);if(forward&&menu)menu.style.opacity=1-t;});await wait(hold);
  const x0=rx,w0=rw;
  await tween(duration,t=>{const x=x0+(end-16-x0)*t,w=w0+(32-w0)*t;outline(x,w,t<.5?color:next);if(t<.5){layer.style.color=color;draw(word,x+pad,Math.max(0,w-2*pad));layer.style.opacity=1-2*t;}else{layer.style.color=next;draw(last,x+w/2-l/2,l);layer.style.opacity=2*t-1;}if(menu&&!forward)menu.style.opacity=t;});
- }finally{ring.remove();layer.remove();el.style.removeProperty("opacity");}
+ }finally{if(!intro&&forward){setTimeout(()=>{ring.remove();layer.remove();el.style.removeProperty("opacity");},500);}else{ring.remove();layer.remove();el.style.removeProperty("opacity");}}
 }
 
 let studentId;try{studentId=await resolveStudentId()}catch{}
