@@ -70,7 +70,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  let running=false,psFinished=false;
  window.addEventListener("private-intro-finished",()=>{psFinished=true});
  async function check(){
-  if(running||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(document.body.dataset.scheduleReady!=="true"||document.querySelector(".register-screen")?.getClientRects().length||running||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const teacher=localStorage.getItem("userType")==="teacher";
   const id=localStorage.getItem(teacher?"teacherId":"studentId");
   if(!id)return;
@@ -83,7 +83,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   if(!visible().length)return;
   running=true;
   await sleep(teacher?1000:500);
-  if(document.querySelector("body.private-dialog-open,body.quick-display-menu-open")||document.querySelector('iframe[title="Privat timeplan"]')?.style.visibility==="visible"){running=false;return}
+  if(document.body.dataset.scheduleReady!=="true"||document.querySelector(".register-screen")?.getClientRects().length||document.querySelector("body.private-dialog-open,body.quick-display-menu-open")||document.querySelector('iframe[title="Privat timeplan"]')?.style.visibility==="visible"){running=false;return}
   const buttons=visible();if(!buttons.length){running=false;return}
   try{for(let i=0;i<3;i++){buttons.forEach(b=>b.classList.add("pencil-intro-active"));await sleep(250);buttons.forEach(b=>b.classList.remove("pencil-intro-active"));await sleep(250)}localStorage.setItem(key,"1");}finally{buttons.forEach(b=>b.classList.remove("pencil-intro-active"));running=false}
  }
