@@ -168,6 +168,7 @@ window.addEventListener("schedule:exam-data-changed", (event) => {
 });
 
 export function currentScheduleView(){return isTeacher() ? (localStorage.getItem("scheduleView") || "class") : "class";}
+function signalScheduleReady(){document.body.dataset.scheduleReady="true";window.dispatchEvent(new Event("schedule-ready"));}
 export async function showScheduleView(view,force=false){
  const request=++viewRequest;
  if (!isTeacher()) view="class";
@@ -184,7 +185,7 @@ export async function showScheduleView(view,force=false){
      localStorage.setItem("scheduleView","teacher");
      renderSchedule({className:"",lessons:data.lessons},...sharedMaps,{teacherView:true});
      applyTeacherMode();
-     window.dispatchEvent(new Event("schedule-view-changed"));
+     signalScheduleReady();window.dispatchEvent(new Event("schedule-view-changed"));
      return data;
      }
    }
@@ -196,7 +197,7 @@ export async function showScheduleView(view,force=false){
  localStorage.setItem("scheduleView","class");
  renderSchedule(schedule,...sharedMaps);
  if(isTeacher())applyTeacherMode();
- window.dispatchEvent(new Event("schedule-view-changed"));
+ signalScheduleReady();window.dispatchEvent(new Event("schedule-view-changed"));
 }
 
 
