@@ -624,7 +624,7 @@ quickDisplayStyle.textContent = `
 document.head.appendChild(quickDisplayStyle);
 const iconStyle=document.createElement('style');
 iconStyle.textContent=`
-html body #menuButton.menu-button{width:44px!important;height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#253858!important;font-size:0!important;user-select:none}
+html body #menuButton.menu-button{width:44px!important;height:44px!important;background:#f2f2fa!important;border-radius:9px!important;border:0!important;box-shadow:none!important;color:#253858!important;font-size:0!important;user-select:none}
 #menuButton::before,#menuButton::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;border-radius:2px;background:currentColor;transition:transform .45s cubic-bezier(.65,0,.25,1);pointer-events:none}
 #menuButton::before{transform:translate(-50%,-5px)}#menuButton::after{transform:translate(-50%,3px)}
 #menuButton.is-open::before{transform:translate(-50%,-50%) rotate(45deg)}#menuButton.is-open::after{transform:translate(-50%,-50%) rotate(-45deg)}
