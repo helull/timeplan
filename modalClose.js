@@ -54,7 +54,7 @@ html body button.unified-corner.unified-close{position:absolute!important;top:8p
 .unified-close::before{transform:translate(-50%,-50%) rotate(45deg)}
 .unified-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .unified-close svg{visibility:hidden}
-.lesson,.lesson *{cursor:pointer!important} button{user-select:none;-webkit-user-select:none}
+.lesson,.lesson *{cursor:default!important}.lesson button,.lesson button *, .lesson [role="button"]{cursor:pointer!important} button{user-select:none;-webkit-user-select:none}
 .unified-close:focus-visible{outline:2px solid #2563eb!important;outline-offset:2px}
 `;
 document.head.append(style);
