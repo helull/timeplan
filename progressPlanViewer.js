@@ -66,7 +66,7 @@ async function openFullPlan(plan,parent,trigger){
     resolvePlanName(plan).then(name=>{heading.textContent=name;card.setAttribute("aria-label",name);});
     const info=document.createElement("p");const week=currentSchoolWeek();info.textContent="Fra uke "+week;
     const scroll=document.createElement("div");scroll.style.cssText="overflow:auto;min-height:0;min-width:0;width:100%;max-width:100%;flex:1 1 auto;font-size:clamp(11px,2.8vw,0.85rem);line-height:1.4;overflow-wrap:anywhere;";scroll.tabIndex=0;scroll.textContent="Henter fremdriftsplan …";
-    const close=document.createElement("button");close.type="button";close.textContent="Tilbake";
+    const close=document.createElement("button");close.type="button";close.className="unified-close unified-corner";close.setAttribute("aria-label","Tilbake");card.style.position="relative";heading.style.paddingRight="44px";
     const previous=parent.style.display;
     const finish=()=>{modal.remove();if(parent.isConnected){parent.style.display=previous;trigger.focus();}};
     close.onclick=finish;
@@ -115,7 +115,7 @@ export function openPlanViewer(plan,parent=null,teacherText=""){
     card.append(h,info,body);
     if(plan.updatedAt?.toDate){const p=document.createElement("p");p.textContent="Sist oppdatert: "+plan.updatedAt.toDate().toLocaleString("nb-NO");card.append(p);}
     if(teacherText){const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Vis også lærerlekse";const text=document.createElement("div");text.style.whiteSpace="pre-wrap";appendText(text,teacherText);details.append(summary,text);card.append(details);}
-    const close=document.createElement("button");close.type="button";close.textContent=parent?"Tilbake":"Lukk";
+    const close=document.createElement("button");close.type="button";close.className="unified-close unified-corner";close.setAttribute("aria-label",parent?"Tilbake":"Lukk");card.style.position="relative";h.style.paddingRight="44px";
     const previousDisplay=parent?.style.display;
     close.onclick=()=>{modal.remove();if(parent?.isConnected)parent.style.display=previousDisplay;};
     const teacherId = isTeacher() ? localStorage.getItem("teacherId") : null;
