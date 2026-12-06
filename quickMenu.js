@@ -101,10 +101,10 @@ if (trigger) {
     }
     function updatePlanButton() {
         const teacherView = currentScheduleView() === 'teacher';
-        const label = teacherView ? 'Min' : 'Plan';
+        const label = 'Plan';
         planLabel.textContent = label;
-        planButton.firstChild.textContent = teacherView ? '♙ ' : '▦ ';
-        planButton.title = teacherView ? (linkedTeacherName ? linkedTeacherName + ' – endre timeplantilknytning' : 'Min timeplantilknytning') : 'Prøveplan for valgt klasse';
+        planButton.firstChild.textContent = '▦ ';
+        planButton.title = teacherView ? 'Min prøveplan' : 'Prøveplan for valgt klasse';
         planButton.setAttribute('aria-label', planButton.title);
     }
     async function refreshLinkedTeacherName(force = false) {
@@ -129,7 +129,7 @@ if (trigger) {
         linkLoad = getTeacherLink(id).then(record => {
             if (version !== linkVersion || id !== linkedTeacherId) return;
             linkedTeacherName = record?.link?.status === 'bekreftet' ? (record.link.navn || '') : '';
-            updatePlanButton();
+            updatePlanButton(); updateClassLabel();
         }).catch(error => {
             console.error('Kunne ikke hente bekreftet lærernavn:', error);
         }).finally(() => { if (version === linkVersion) linkLoad = null; });
@@ -205,7 +205,11 @@ if (trigger) {
         classButton.setAttribute('aria-expanded', 'false');
     }
     function updateClassLabel() {
-        const classId = currentScheduleView() === 'teacher' ? 'Min' : (localStorage.getItem('classId') || '1STA');
+        const own = currentScheduleView() === 'teacher';
+        const classId = own ? (teacherInitials(linkedTeacherName)||'Lærer') : (localStorage.getItem('classId') || '1STA');
+        classButton.firstChild.textContent = own ? '' : '♧ ';
+        classButton.querySelector('svg')?.remove();
+        if(own) classButton.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg> ');
         classButton.querySelector('.quick-class-label').textContent = classId;
         classButton.title = 'Bytt klasse (nå: ' + classId + ')';
         classButton.setAttribute('aria-label', 'Bytt klasse. Nåværende klasse: ' + classId);
@@ -242,7 +246,7 @@ if (trigger) {
             button.disabled = changingClass;
             parent.appendChild(button);
         }
-        addChoice({id: '__teacher_view__', name: 'Min'}, classChoices, true);
+        addChoice({id: '__teacher_view__', name: 'Som lærer'}, classChoices, true);
         for (const category of ['ST1', 'ST2', 'ST3', 'BA1', 'BA2']) {
             const items = classItems.filter(item => classCategory(item.id) === category)
                 .sort((a, b) => a.id.localeCompare(b.id, 'en', {numeric: true}));
@@ -440,7 +444,7 @@ if (trigger) {
             panel.innerHTML=`<h2 id="teacherMenuWelcomeTitle" style="margin:0 0 10px;font-size:19px">Visste du dette?</h2>
               <p style="margin:0 0 12px">Som lærer kan du:</p>
               <ul style="margin:0 0 14px;padding-left:21px;line-height:1.55">
-                <li>Se din egen timeplan under <strong>«Min»</strong>.</li>
+                <li>Se din egen timeplan under <strong>«Som lærer»</strong>.</li>
                 <li><strong>Opprette blokkfag</strong> ved å velge klasse og blokkøkt.</li>
                 <li><strong>Registrere prøver</strong> for klassene.</li>
                 <li><strong>Gi lekser</strong> som elevene kan se.</li>
@@ -482,20 +486,7 @@ if (trigger) {
         if(menu.classList.contains('is-open'))void firstMenuWelcome();
     }, true);
 
-    planButton.addEventListener('click', async () => {
-        const teacherView = currentScheduleView() === 'teacher';
-        close();
-        if (!teacherView) { openProveplan(); return; }
-        try {
-            await openTeacherLinkDialog({force: true, onSaved: async status => {
-                await showScheduleView(status === 'bekreftet' ? 'teacher' : 'class', true);
-                await refreshLinkedTeacherName(true);
-            }});
-        } catch (error) {
-            console.error('Kunne ikke åpne lærertilknytning:', error);
-            alert('Kunne ikke åpne lærertilknytningen.');
-        }
-    });
+    planButton.addEventListener('click', () => { close(); openProveplan(); });
     menu.querySelector('#quickMore').addEventListener('click', () => {
         close();
         if (isTeacher()) openAdminPanel();
