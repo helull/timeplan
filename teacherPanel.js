@@ -232,8 +232,17 @@ async function logoutUser() {
         paragraph('Hvis dette er din siste tilknyttede enhet, mister du tilgangen til dine personlige lekser.',true);
         paragraph('Registrerer du deg på nytt, opprettes en ny elevprofil, selv om du bruker samme navn.');
     }
-    const dialog = ui.modal({title:teacher?'Vil du logge ut som lærer?':'Vil du logge ut?',body,nested:true,actions:[{label:'Avbryt',value:false},{label:'Logg ut',value:true,primary:true}]});
+    const dialog = ui.modal({title:teacher?'Vil du logge ut som lærer?':'Vil du logge ut?',body,nested:true,actions:[{label:'Logg ut',value:true,primary:true}]});
     dialog.element.dataset.hdsLogout='true';
+    // Lokal HDS-prøve: behold standardens eksakte kryssgeometri fra modalClose.js.
+    const close = dialog.element.querySelector('.hds-close');
+    close.classList.add('unified-close');
+    close.style.setProperty('background','#eaf1ff','important');
+    close.style.setProperty('color','#1d4ed8','important');
+    close.style.setProperty('border-radius','10px','important');
+    close.style.setProperty('position','absolute','important');
+    close.style.setProperty('top','8px','important');
+    close.style.setProperty('right','8px','important');
     if (await dialog.result !== true) return;
 
     // Vis riktig melding mens lærerøkten avsluttes.
