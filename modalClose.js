@@ -50,6 +50,9 @@ html body #timeplanInfoModal .timeplan-info-card #timeplanInfoClose{position:rel
 html body #vurderingstrykk button[data-close],html body button.unified-close.unified-close{position:relative;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#263a53!important;font-size:0!important;padding:0!important}
 html body button.unified-corner.unified-close{position:absolute!important;top:8px!important;right:8px!important;margin:0!important;z-index:5}
 .unified-close{position:relative}
+/* HDS 1.1: ordinary modal close buttons only. */
+html body button.unified-close.unified-close{background:#eaf1ff!important;color:#1d4ed8!important;border:1.5px solid #315b96!important;border-radius:10px!important;box-shadow:none!important;box-sizing:border-box}
+
 .unified-close::before,.unified-close::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:2px;border-radius:2px;background:currentColor;pointer-events:none}
 .unified-close::before{transform:translate(-50%,-50%) rotate(45deg)}
 .unified-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
