@@ -603,6 +603,7 @@ quickDisplayStyle.textContent = `
     background:#eaf1ff!important; color:#1d4ed8!important;
     min-width:75px; justify-content:center;
   }
+  .quick-menu-actions #quickClass {background:#eaf1ff!important;color:#1d4ed8!important;border-radius:10px!important;min-height:36px!important;justify-content:center;gap:4px!important;padding:6px 7px!important;}
   .quick-display-icon { font-size:17px; line-height:1; }
   .quick-display-label { font-size:12px; }
   body.quick-display-menu-open::before {
