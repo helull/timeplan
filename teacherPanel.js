@@ -130,6 +130,7 @@ const classId =
                     Logg ut
                 </button>
                 
+                <button id="closeToolsAbout">Om...</button>
                 <button id="closeTools">    
                     Lukk
                 </button>
@@ -140,7 +141,8 @@ const classId =
         `
     );
 
-    const installButton=document.getElementById("installTimeplan");
+    document.getElementById("closeToolsAbout")?.addEventListener("click",()=>{document.getElementById("toolsModal")?.remove();import("./infoModal.js").then(m=>m.openInfoModal());});
+const installButton=document.getElementById("installTimeplan");
     if(window.isTimeplanInstalled?.()) installButton?.remove();
     else installButton?.addEventListener("click",()=>window.installTimeplan?.());
     const countButton=document.getElementById("studentDeviceCount");
@@ -292,6 +294,7 @@ export async function openAdminPanel() {
                     <button id="adminMode" style="background:transparent;color:#475569;border:1px solid #94a3b8;box-shadow:none;font-size:12px;font-weight:500;padding:5px 10px;min-height:28px;width:auto;margin:0;border-radius:6px;">Admin</button>
                 </div>
 
+                <button id="closeAdminAbout">Om...</button>
                 <button id="closeAdmin">    
                     Lukk
                 </button>
@@ -301,6 +304,7 @@ export async function openAdminPanel() {
         `
     );
 
+document.getElementById("closeAdminAbout")?.addEventListener("click",()=>{document.getElementById("adminModal")?.remove();import("./infoModal.js").then(m=>m.openInfoModal());});
     document
     .getElementById(
         "adminMode"
