@@ -71,9 +71,41 @@ from "./teacher.js";
 
 // Enkel sperre for elevers oppretting og sletting av prøver.
 // Dette er en UI-sperre, ikke sikker autentisering (Firestore-reglene er åpne).
-async function bekreftProveTilgang() {
+async function bekreftProveTilgang({subject,teacher,week,weekday,block=false,course=null,canChoose=false,remove=false,onChoose=null}={}) {
     if (isTeacher()) return true;
-    return confirm("Vil du endre den felles prøveplanen?");
+    if(document.getElementById("examConfirmDialog")) return false;
+    const dialog=document.createElement("dialog");
+    dialog.id="examConfirmDialog";
+    dialog.setAttribute("aria-labelledby","examConfirmHeading");
+    dialog.style.cssText="position:fixed;inset:0;margin:auto;width:min(92vw,460px);max-height:90dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:16px;padding:48px 20px 20px;background:#fff;color:#334155;box-shadow:0 12px 40px #0003";
+    const style=document.createElement("style");style.textContent="#examConfirmDialog::backdrop{background:transparent}";
+    dialog.append(style);
+    const close=document.createElement("button");close.type="button";close.className="unified-close unified-corner";close.setAttribute("aria-label","Avbryt");close.style.cssText="position:absolute;top:4px;right:4px;width:44px;height:44px;min-width:44px;padding:0;margin:0;background:transparent;color:#334155;box-shadow:none;border:0";close.innerHTML='<svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4L18 18M18 4L4 18"/></svg>';dialog.append(close);
+    const heading=document.createElement("h3");heading.id="examConfirmHeading";heading.style.margin="0 0 14px";heading.textContent="Vil du endre prøveplanen til "+(course?.subject||subject||"blokkfaget")+"?";dialog.append(heading);
+    const p=t=>{const el=document.createElement("p");el.textContent=t;dialog.append(el)};
+    const choose=block&&!course&&canChoose&&!remove&&onChoose;
+    if(choose){p("Du har ikke valgt fag i denne blokken. Sjekk først om faget ditt finnes blant blokkfagene.");p("Hvis du ikke finner faget ditt, kan du likevel registrere prøven.");}
+    else if(block&&!course&&!remove)p("Det er foreløpig ikke registrert noen fag i denne blokken. Du kan likevel registrere en prøve.");
+    else if(block&&!course)p("Prøven er registrert uten tilknytning til et bestemt blokkfag.");
+    else p("Endringen blir synlig for de andre elevene i "+(block?"blokkfaget.":"klassen."));
+    const teacherName=String(course?.teacherName||(!block?teacher:"")||"").trim();
+    if(teacherName&&!/^(ukjent|lærer|teacher|blokk|[-–])$/i.test(teacherName)){
+        const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+        const dates=[-1,0,1].map(offset=>{const d=new Date(Date.UTC(now.getFullYear()+offset,0,4));d.setUTCDate(d.getUTCDate()-(d.getUTCDay()||7)+1+(Number(week)-1)*7+Number(weekday)-1);return d;}).sort((a,b)=>Math.abs(a-today)-Math.abs(b-today));
+        const date=new Intl.DateTimeFormat("nb-NO",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(dates[0]);
+        p("Si ifra til "+teacherName+" at du har "+(remove?"fjernet prøvemarkeringen for ":"markert for prøve ")+date+".");
+    }
+    const actions=document.createElement("div");actions.style.cssText="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:16px";dialog.append(actions);
+    return new Promise(resolve=>{
+        let result=false;
+        const finish=value=>{result=value;dialog.close()};
+        const button=(label,primary,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="margin:0;padding:10px 14px;border-radius:9px;box-shadow:none;"+(primary?"background:#2563eb;color:white;":"background:white;color:#334155;border:1px solid #cbd5e1;");b.onclick=fn;actions.append(b)};
+        close.onclick=()=>finish(false);
+        button(choose?"Registrer likevel":"Avbryt",false,()=>finish(!!choose));
+        button(choose?"Velg fag":remove?"Fjern prøve":"Registrer prøve",true,()=>finish(choose?"choose":true));
+        dialog.addEventListener("close",()=>{dialog.remove();resolve(result==="choose"?false:result);if(result==="choose")onChoose();},{once:true});
+        document.body.append(dialog);dialog.showModal();
+    });
 }
 
 export async function openHomeworkModal(
@@ -84,7 +116,8 @@ export async function openHomeworkModal(
     roomName,
     startTime,
     sourceClassId = null,
-    sourceBlockCourseId = null
+    sourceBlockCourseId = null,
+    lessonTeacherName = ""
 ) {
 
    
@@ -448,6 +481,7 @@ ${
     if (blockCourseSelect) {
         const trigger = document.createElement("button");
         trigger.type = "button";
+        trigger.dataset.blockCoursePicker = "true";
         trigger.setAttribute("aria-haspopup", "dialog");
         trigger.style.cssText = "width:100%;min-height:44px;margin:0 0 10px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;box-shadow:none;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px";
         const title = document.createElement("span");
@@ -717,9 +751,9 @@ document
                     notice.querySelector("button").onclick = () => notice.remove();
                     return;
                 }
-                if (!await bekreftProveTilgang()) return;
+                if (!await bekreftProveTilgang({subject:blockSession?(isBlockSubject?subject:roomName):subject,teacher:lessonTeacherName,week,weekday,block:blockSession,course:examCourse,canChoose:availableBlockCourses.length>0,remove:!!examEnabled&&(!blockSession||!!examCourse),onChoose:()=>document.querySelector("#homeworkModal [data-block-course-picker]")?.click()})) return;
                 if (blockSession && !teacherMode && !examCourse) {
-                    const title = await openBlockExamModal(week, weekday, startTime, classId);
+                    const title = await openBlockExamModal(week, weekday, startTime, classId, isBlockSubject?subject:roomName);
                     if (title !== null) await saveBlockExam(lessonId, week, weekday, title, startTime, classId, null);
                     document.getElementById('homeworkModal')?.remove();
                     return;
@@ -816,7 +850,8 @@ async function openBlockExamModal(
     week,
     day,
     startTime,
-    classId
+    classId,
+    blockName = "Blokkfag"
 ) {
 
     const exams = (
@@ -947,13 +982,7 @@ async function openBlockExamModal(
                                     return;
                                 }
                                 
-                                if (
-                                    !confirm(
-                                        "Slette denne prøven?"
-                                    )
-                                ) {
-                                    return;
-                                }
+                                if (isTeacher() ? !confirm("Slette denne prøven?") : !await bekreftProveTilgang({subject:blockName,week,weekday:day,block:true,remove:true})) return;
 
                                 await deleteBlockExam(
                                     button.dataset.id
