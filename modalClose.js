@@ -43,11 +43,11 @@ html body #timeplanInfoModal .timeplan-info-card #timeplanInfoClose,
 html body #blockExamPinViewer .block-pin-header button[aria-label="Lukk"],
 html body #oneNoteEditor button[data-close]{
 width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
-border:0!important;background:transparent!important;color:#263a53!important;box-shadow:none!important;
+border:1.5px solid #315b96!important;background:#eaf1ff!important;color:#1d4ed8!important;border-radius:10px!important;box-shadow:none!important;
 font-size:0!important;padding:0!important;cursor:pointer;user-select:none;
 }
 html body #timeplanInfoModal .timeplan-info-card #timeplanInfoClose{position:relative!important;flex:none}
-html body #vurderingstrykk button[data-close],html body button.unified-close.unified-close{position:relative;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#263a53!important;font-size:0!important;padding:0!important}
+html body #vurderingstrykk button[data-close],html body button.unified-close.unified-close{position:relative;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;background:#eaf1ff!important;border:1.5px solid #315b96!important;border-radius:10px!important;box-shadow:none!important;color:#1d4ed8!important;font-size:0!important;padding:0!important}
 html body button.unified-corner.unified-close{position:absolute!important;top:8px!important;right:8px!important;margin:0!important;z-index:5}
 .unified-close{position:relative}
 /* HDS 1.1: ordinary modal close buttons only. */
