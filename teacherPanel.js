@@ -240,6 +240,8 @@ async function logoutUser() {
     close.style.setProperty('background','#eaf1ff','important');
     close.style.setProperty('color','#1d4ed8','important');
     close.style.setProperty('border-radius','10px','important');
+    close.style.setProperty('border','1.5px solid #315b96','important');
+    close.style.setProperty('box-shadow','none','important');
     close.style.setProperty('position','absolute','important');
     close.style.setProperty('top','8px','important');
     close.style.setProperty('right','8px','important');
