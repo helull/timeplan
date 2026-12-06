@@ -145,3 +145,9 @@ html body #oneNoteEditor button[data-close]:focus-visible,
 html body #timeplanInfoClose:focus-visible {
   outline:3px solid #93c5fd !important; outline-offset:2px;
 }
+
+/* Blokkfag har handlingsknapper nederst, ikke et hjørnekryss som trenger toppreserve. */
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px) {
+  #blockCourseModal .modal-card { padding-top:6px !important; }
+  #blockCourseModal .modal-card > h3:first-child { margin-top:0 !important; }
+}
