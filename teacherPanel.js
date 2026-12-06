@@ -338,6 +338,7 @@ export async function openAdminPanel() {
                     <button id="adminMode" style="background:transparent;color:#475569;border:1px solid #94a3b8;box-shadow:none;font-size:12px;font-weight:500;padding:5px 10px;min-height:28px;width:auto;margin:0;border-radius:6px;">Admin</button>
                 </div>
 
+                <button id="approveTeachers" data-admin-menu-only style="display:${isAdmin() ? "" : "none"}">Godkjenning av lærere</button>
                 <button id="closeAdminAbout">Om...</button>
                 <button id="closeAdmin">    
                     Lukk
@@ -348,7 +349,8 @@ export async function openAdminPanel() {
         `
     );
 
-document.getElementById("closeAdminAbout")?.addEventListener("click",()=>{document.getElementById("adminModal")?.remove();import("./infoModal.js").then(m=>m.openInfoModal());});
+document.getElementById("approveTeachers")?.addEventListener("click",()=>{if(isAdmin()) location.href="/timeplan/admin.html";});
+    document.getElementById("closeAdminAbout")?.addEventListener("click",()=>{document.getElementById("adminModal")?.remove();import("./infoModal.js").then(m=>m.openInfoModal());});
     document
     .getElementById(
         "adminMode"
