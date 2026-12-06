@@ -13,6 +13,10 @@ import { loadAllExamFlags, loadAllBlockExams, loadAllHomework } from './homework
 import { loadTentamens } from './tentamenService.js';
 import { loadStudentsBlockCourseMap } from './studentBlockCourseService.js';
 import { isTeacher } from './teacher.js';
+import { currentScheduleView } from './app.js';
+import { loadTeacherSchedule } from './teacherSchedule.js';
+import { db } from './firebase.js';
+import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = v => String(v ?? '').trim().toLocaleLowerCase('nb-NO');
@@ -121,8 +125,30 @@ function makeCells(weeks, schedule, examMap, blockExams, tentamens, grade, perso
     return output;
 }
 
+function teacherCells(weeks, schedule, flags, blocks, courses, teacherId) {
+    return weeks.map(({year,week}) => ({year,week,cells:Array.from({length:5},(_,i)=>{
+        const day=i+1, entries=new Map();
+        const lessons=schedule.lessons.filter(l=>Number(l.weekday)===day);
+        const isBlock=l=>l.source==='block'||/blokk/i.test(l.subject||'')||/blokk/i.test(l.roomName||'');
+        const add=(key,label,teacher,other=false)=>{if(!entries.has(key))entries.set(key,{label,teacher,other});};
+        for(const l of lessons.filter(l=>!isBlock(l))){
+            const f=flags[`${l.classId}_${l.lessonId}_${week}`];
+            if(f?.exam)add('class|'+l.classId+'|'+l.lessonId,f.subject||l.subject,f.teacher===true);
+        }
+        for(const b of blocks){
+            if(Number(b.week)!==week||Number(b.day)!==day||!lessons.some(l=>isBlock(l)&&l.grade===b.grade&&String(l.start)===String(b.examTime)))continue;
+            const course=courses.get(b.blockCourseId);
+            const other=b.teacher===true&&course?.teacherId!==teacherId;
+            add('block|'+b.grade+'|'+b.examTime+'|'+(b.blockCourseId||norm(b.title))+'|'+(b.teacher===true?'T':'E'),b.title||course?.subject||'Blokkprøve',b.teacher===true,other);
+        }
+        return [...entries.values()];
+    })}));
+}
+
 export async function openProveplan() {
     if (document.getElementById('proveplanModal') || document.getElementById('vurderingstrykk')) return;
+    const personalTeacher = isTeacher() && currentScheduleView() === 'teacher';
+    const teacherId = personalTeacher ? localStorage.getItem('teacherId') : null;
     const classId = localStorage.getItem('classId');
     if (!classId) { alert('Velg klasse først.'); return; }
     const grade = `VG${classId.charAt(0)}`;
@@ -148,14 +174,15 @@ export async function openProveplan() {
         body.textContent = 'Henter prøver …';
         try {
             dataPromise ||= Promise.all([
-                loadSchedule(classId), loadAllExamFlags(), loadAllBlockExams(), loadTentamens(),
+                personalTeacher ? loadTeacherSchedule(teacherId) : loadSchedule(classId), loadAllExamFlags(), loadAllBlockExams(), loadTentamens(),
                 isTeacher() ? Promise.resolve({}) : loadAllHomework(), loadStudentsBlockCourseMap(),
-                import('./vurderingstrykk.js?v=14')
+                import('./vurderingstrykk.js?v=15'), personalTeacher ? getDocs(collection(db,'blockCourses')) : Promise.resolve(null)
             ]);
-            const [schedule, exams, blockExams, tentamens, personalHomework, courseMap, m] = await dataPromise;
+            const [schedule, exams, blockExams, tentamens, personalHomework, courseMap, m, courseSnapshot] = await dataPromise;
             if (!modal.isConnected) return;
             if (mobile && !landscape.matches) { body.textContent = 'Snu telefonen for å se prøveplanen.'; return; }
-            const plan = {classId,start:(()=>{const d=new Date();if(d.getDay()===6)d.setDate(d.getDate()+2);else if(d.getDay()===0)d.setDate(d.getDate()+1);return d})(),getRows(date){plan.start=new Date(date);const first=isoWeek(date);const endDate=new Date(date);endDate.setDate(endDate.getDate()+49);return makeCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,tentamens,grade,personalHomework,courseMap)},onClose:close};
+            const courses = new Map(courseSnapshot?.docs.map(d=>[d.id,d.data()])||[]);
+            const plan = {classId,personalTeacher,teacherName:personalTeacher?schedule.teacherName:null,start:(()=>{const d=new Date();if(d.getDay()===6)d.setDate(d.getDate()+2);else if(d.getDay()===0)d.setDate(d.getDate()+1);return d})(),getRows(date){plan.start=new Date(date);const first=isoWeek(date);const endDate=new Date(date);endDate.setDate(endDate.getDate()+49);return personalTeacher ? teacherCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,courses,teacherId) : makeCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,tentamens,grade,personalHomework,courseMap)},onClose:close};
             await m.openVurderingstrykk(plan);
             if (document.getElementById('vurderingstrykk')) close();
             else if (modal.isConnected) body.textContent = 'Kunne ikke åpne prøveplanen. Lukk og prøv igjen.';
