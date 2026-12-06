@@ -2,7 +2,7 @@
 import { isTeacher } from './teacher.js';
 import { openAdminPanel, openToolsPanel } from './teacherPanel.js';
 import { openProveplan } from './proveplan.js';
-import { openInfoModal } from './infoModal.js';
+
 import { loadClasses } from './classService.js';
 import { reloadScheduleForClass, showScheduleView, currentScheduleView, navigateWeekFromPanel, getDisplayedWeekNumber } from './app.js';
 import {openTeacherLinkDialog, getTeacherLink} from './teacherScheduleLink.js';
@@ -22,7 +22,7 @@ if (trigger) {
     menu.innerHTML = `
       <button type="button" class="quick-menu-action quick-refresh-action" id="quickRefresh" aria-label="Oppdater timeplanen" title="Oppdater timeplanen"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14-5L3 8M3 3v5h5M4 14a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg></button>
       <button type="button" class="quick-menu-action" id="quickExamPlan">▦ <span>Plan</span></button>
-      <button type="button" class="quick-menu-action quick-info-action" id="quickInfo" aria-label="Informasjon" title="Informasjon"><span class="quick-info-mark" aria-hidden="true">?</span></button>
+
       <button type="button" class="quick-menu-action quick-display-action" id="quickDisplay" title="Endre visning av lærer og rom" aria-label="Endre visning"><span class="quick-display-icon" aria-hidden="true">◉</span><span class="quick-display-label">Begge</span></button>
       <button type="button" class="quick-menu-action quick-class-action" id="quickClass" aria-haspopup="listbox" aria-expanded="false" title="Bytt klasse" hidden>♧ <span class="quick-class-label">Klasse</span>⌄</button>
       <button type="button" class="quick-menu-action" id="quickMore" aria-label="Lærer og innstillinger" title="Lærer og innstillinger"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18M8 2v6M16 9v6M9 16v6"/></svg></button>`;
@@ -101,7 +101,7 @@ if (trigger) {
     }
     function updatePlanButton() {
         const teacherView = currentScheduleView() === 'teacher';
-        const label = teacherView ? teacherInitials(linkedTeacherName) : 'Plan';
+        const label = teacherView ? 'Min' : 'Plan';
         planLabel.textContent = label;
         planButton.firstChild.textContent = teacherView ? '♙ ' : '▦ ';
         planButton.title = teacherView ? (linkedTeacherName ? linkedTeacherName + ' – endre timeplantilknytning' : 'Min timeplantilknytning') : 'Prøveplan for valgt klasse';
@@ -205,7 +205,7 @@ if (trigger) {
         classButton.setAttribute('aria-expanded', 'false');
     }
     function updateClassLabel() {
-        const classId = currentScheduleView() === 'teacher' ? 'Som lærer' : (localStorage.getItem('classId') || '1STA');
+        const classId = currentScheduleView() === 'teacher' ? 'Min' : (localStorage.getItem('classId') || '1STA');
         classButton.querySelector('.quick-class-label').textContent = classId;
         classButton.title = 'Bytt klasse (nå: ' + classId + ')';
         classButton.setAttribute('aria-label', 'Bytt klasse. Nåværende klasse: ' + classId);
@@ -242,7 +242,7 @@ if (trigger) {
             button.disabled = changingClass;
             parent.appendChild(button);
         }
-        addChoice({id: '__teacher_view__', name: 'Som lærer'}, classChoices, true);
+        addChoice({id: '__teacher_view__', name: 'Min'}, classChoices, true);
         for (const category of ['ST1', 'ST2', 'ST3', 'BA1', 'BA2']) {
             const items = classItems.filter(item => classCategory(item.id) === category)
                 .sort((a, b) => a.id.localeCompare(b.id, 'en', {numeric: true}));
@@ -440,7 +440,7 @@ if (trigger) {
             panel.innerHTML=`<h2 id="teacherMenuWelcomeTitle" style="margin:0 0 10px;font-size:19px">Visste du dette?</h2>
               <p style="margin:0 0 12px">Som lærer kan du:</p>
               <ul style="margin:0 0 14px;padding-left:21px;line-height:1.55">
-                <li>Se din egen timeplan under <strong>«Som lærer»</strong>.</li>
+                <li>Se din egen timeplan under <strong>«Min»</strong>.</li>
                 <li><strong>Opprette blokkfag</strong> ved å velge klasse og blokkøkt.</li>
                 <li><strong>Registrere prøver</strong> for klassene.</li>
                 <li><strong>Gi lekser</strong> som elevene kan se.</li>
@@ -495,10 +495,6 @@ if (trigger) {
             console.error('Kunne ikke åpne lærertilknytning:', error);
             alert('Kunne ikke åpne lærertilknytningen.');
         }
-    });
-    menu.querySelector('#quickInfo').addEventListener('click', () => {
-        close();
-        openInfoModal();
     });
     menu.querySelector('#quickMore').addEventListener('click', () => {
         close();
@@ -609,6 +605,9 @@ quickDisplayStyle.textContent = `
   .quick-class-status { font-size:11px; color:#64748b; }
   @media(prefers-reduced-motion:reduce) { .quick-class-panel { animation:none; } }
 
+  .quick-menu-actions {gap:3px!important;padding:4px!important}
+  .quick-menu-actions #quickExamPlan,.quick-menu-actions .quick-display-action {padding:6px 7px!important;gap:4px!important;min-height:36px!important;font-size:12px!important;border-radius:10px!important}
+  .quick-menu-actions #quickExamPlan{width:64px!important;min-width:64px!important;justify-content:center;background:#eaf1ff!important;color:#1d4ed8!important}
   .quick-menu-actions .quick-display-action {
     background:#eaf1ff!important; color:#1d4ed8!important;
     min-width:75px; justify-content:center;
