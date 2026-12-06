@@ -14,7 +14,15 @@ function week(d){let t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(
 export async function openVurderingstrykk(plan=null){
 if((!plan&&!isTeacher())||document.getElementById('vurderingstrykk'))return;
 const orientation=window.matchMedia('(orientation: landscape)');
-if(!orientation.matches&&!plan){alert('Snu skjermen til liggende format for å åpne Vurderingstrykk.');return;}
+if(!orientation.matches&&!plan){
+ if(document.getElementById('vtRotatePrompt'))return;
+ const prompt=document.createElement('div');prompt.id='vtRotatePrompt';prompt.className='modal';prompt.style.zIndex='2300';
+ prompt.innerHTML='<section role="dialog" aria-modal="true" aria-label="Snu telefonen" style="position:relative;background:#f1f5f9;color:#172b44;border-radius:16px;padding:48px 28px 28px;text-align:center"><button type="button" aria-label="Lukk" style="position:absolute;right:4px;top:4px;width:44px;height:44px;min-width:44px;padding:0;background:transparent;color:#172b44;box-shadow:none;border:0"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4L18 18M18 4L4 18"/></svg></button><strong style="font-size:22px">Snu telefonen!</strong></section>';
+ const dismiss=()=>{orientation.removeEventListener('change',rotate);document.removeEventListener('keydown',escape);prompt.remove()};
+ const rotate=()=>{if(orientation.matches){dismiss();void openVurderingstrykk()}};
+ const escape=e=>{if(e.key==='Escape')dismiss()};
+ prompt.querySelector('button').onclick=dismiss;document.body.append(prompt);orientation.addEventListener('change',rotate);document.addEventListener('keydown',escape);rotate();return;
+}
 const modal=document.createElement('div');modal.id='vurderingstrykk';modal.className='modal';modal.style.zIndex='2300';
 modal.innerHTML='<section role="dialog" aria-modal="true" aria-label="Vurderingstrykk" style="background:#f1f5f9;color:#172b44;width:96vw;height:92vh;border-radius:18px;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;overflow:auto"><header style="display:flex;align-items:center;justify-content:space-between"><h2 style="margin:0">Vurderingstrykk</h2><button data-close aria-label="Lukk" style="width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center;line-height:1;background:#2563eb;color:white;border:0;border-radius:10px;font-size:18px;flex:none">✕</button></header><div data-controls style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><select data-grade><option>VG1 – studiespesialisering</option><option>VG2 – studiespesialisering</option><option>VG3 – studiespesialisering</option><option>VG1 – yrkesfag</option><option>VG2 – yrkesfag</option></select><button data-prev>‹</button><strong data-period></strong><button data-next>›</button><select data-mode><option value="day">Dager</option><option value="week">8 uker</option></select><button data-classes-all>Alle klasser</button><button data-classes-none>Ingen klasser</button><button data-reset>Tilbakestill kamera</button><button data-top>Ovenfra</button></div><div style="display:flex;flex:1;min-height:0;gap:12px"><div style="flex:1;min-width:0;display:flex;flex-direction:column"><canvas style="width:100%;flex:1;min-height:220px;background:#172b44;border-radius:12px;touch-action:none;cursor:grab"></canvas><div data-detail style="padding:10px;min-height:40px">Henter prøver …</div></div><aside style="width:235px;overflow:auto;background:white;padding:12px;border-radius:12px"><strong data-count></strong><p>Klikk på klassenavn for av/på. Dobbeltklikk for bare én. Dra for å rotere. Rull for å zoome.</p><label><input type="checkbox" data-teacher checked> Lærerregistrert (helfylt)</label><br><label><input type="checkbox" data-student checked> Elevregistrert (skravert)</label><hr><button data-all>Alle fag</button> <button data-none>Ingen</button><div data-filters></div></aside></div></section>';
 // Use native controls; line breaks in HTML are intentional.
@@ -83,7 +91,9 @@ if(heading){heading.textContent=plan.teacherName||plan.classId||'Prøveplan';hea
 if(plan.personalTeacher){
  const student=q('[data-student]').parentElement;student.lastChild.textContent=' Elevprøver';
  const other=document.createElement('label');other.innerHTML='<input type="checkbox" data-other checked> Andre lærere';
- aside.insertBefore(student,back);aside.insertBefore(other,back);
+ const filterGroup=document.createElement('div');filterGroup.style.cssText='display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:12px';
+ for(const label of [student,other]){label.style.cssText='display:flex;align-items:center;gap:6px;white-space:nowrap';filterGroup.append(label)}
+ aside.insertBefore(filterGroup,back);
 }
 if(!plan.personalTeacher&&isTeacher()&&groupOf(String(plan.classId||'').trim())>=0){
  const toggle=document.createElement('button');toggle.textContent='Hele trinnet';toggle.setAttribute('aria-pressed','false');aside.insertBefore(toggle,back);
