@@ -727,11 +727,29 @@ document
 
 
         
-//       if (window.matchMedia("(orientation: landscape) and (max-width: 900px)").matches) {
-       if (window.matchMedia("(orientation: landscape)").matches) {
-            await openBlockCourseModal(lessonId, existingBlockCourse, classId);
+       const orientation = window.matchMedia("(orientation: landscape)");
+       if (orientation.matches) {
+           await openBlockCourseModal(lessonId, existingBlockCourse, classId);
        } else {
-          alert("Snu enheten til landskapsmodus...");
+           if(document.getElementById("blockCourseRotatePrompt")) return;
+           const parent=document.getElementById("homeworkModal");
+           const prompt=document.createElement("dialog");
+           prompt.id="blockCourseRotatePrompt";
+           prompt.setAttribute("aria-label","Snu telefonen!");
+           prompt.style.cssText="position:fixed;inset:0;margin:auto;border:0;border-radius:16px;padding:48px 28px 28px;background:#f1f5f9;color:#172b44;text-align:center;box-shadow:0 12px 40px #0003;max-width:90vw";
+           prompt.innerHTML='<style>#blockCourseRotatePrompt::backdrop{background:transparent}</style><button type="button" aria-label="Lukk" class="unified-close unified-corner" style="position:absolute;right:4px;top:4px;width:44px;height:44px;min-width:44px;padding:0;margin:0;background:transparent;color:#172b44;box-shadow:none;border:0"><svg width="22" height="22" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4L18 18M18 4L4 18"/></svg></button><strong style="font-size:22px">Snu telefonen!</strong>';
+           let proceed=false;
+           const rotate=()=>{if(orientation.matches&&prompt.open){proceed=true;prompt.close()}};
+           prompt.querySelector("button").onclick=()=>prompt.close();
+           prompt.addEventListener("close",()=>{
+               orientation.removeEventListener("change",rotate);
+               prompt.remove();
+               if(proceed&&parent?.isConnected)void openBlockCourseModal(lessonId,existingBlockCourse,classId);
+           },{once:true});
+           document.body.append(prompt);
+           prompt.showModal();
+           orientation.addEventListener("change",rotate);
+           rotate();
        }
     }
 );
