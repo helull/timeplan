@@ -168,7 +168,7 @@ export async function openProveplan() {
     document.addEventListener('keydown', key);
     async function advance() {
         if (!modal.isConnected) return;
-        if (mobile && !landscape.matches) { body.textContent = 'Snu telefonen for å se prøveplanen.'; return; }
+        if (mobile && !landscape.matches) { body.textContent = 'Snu telefonen!'; return; }
         if (opening) return;
         opening = true;
         body.textContent = 'Henter prøver …';
@@ -176,11 +176,11 @@ export async function openProveplan() {
             dataPromise ||= Promise.all([
                 personalTeacher ? loadTeacherSchedule(teacherId) : loadSchedule(classId), loadAllExamFlags(), loadAllBlockExams(), loadTentamens(),
                 isTeacher() ? Promise.resolve({}) : loadAllHomework(), loadStudentsBlockCourseMap(),
-                import('./vurderingstrykk.js?v=15'), personalTeacher ? getDocs(collection(db,'blockCourses')) : Promise.resolve(null)
+                import('./vurderingstrykk.js?v=16'), personalTeacher ? getDocs(collection(db,'blockCourses')) : Promise.resolve(null)
             ]);
             const [schedule, exams, blockExams, tentamens, personalHomework, courseMap, m, courseSnapshot] = await dataPromise;
             if (!modal.isConnected) return;
-            if (mobile && !landscape.matches) { body.textContent = 'Snu telefonen for å se prøveplanen.'; return; }
+            if (mobile && !landscape.matches) { body.textContent = 'Snu telefonen!'; return; }
             const courses = new Map(courseSnapshot?.docs.map(d=>[d.id,d.data()])||[]);
             const plan = {classId,personalTeacher,teacherName:personalTeacher?schedule.teacherName:null,start:(()=>{const d=new Date();if(d.getDay()===6)d.setDate(d.getDate()+2);else if(d.getDay()===0)d.setDate(d.getDate()+1);return d})(),getRows(date){plan.start=new Date(date);const first=isoWeek(date);const endDate=new Date(date);endDate.setDate(endDate.getDate()+49);return personalTeacher ? teacherCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,courses,teacherId) : makeCells(weeksBetween(first,isoWeek(endDate)),schedule,exams,blockExams,tentamens,grade,personalHomework,courseMap)},onClose:close};
             await m.openVurderingstrykk(plan);
