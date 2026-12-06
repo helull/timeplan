@@ -20,7 +20,7 @@ if (trigger) {
     menu.className = 'quick-menu-actions';
     menu.setAttribute('aria-label', 'Hurtigmeny');
     menu.innerHTML = `
-      <button type="button" class="quick-menu-action quick-refresh-action" id="quickRefresh" aria-label="Oppdater timeplanen" title="Oppdater timeplanen"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14-5L3 8M3 3v5h5M4 14a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg></button>
+      <button type="button" class="quick-menu-action quick-refresh-action" id="quickRefresh" aria-label="Oppdater timeplanen" title="Oppdater timeplanen"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a9 9 0 1 0 .7 8M20 2v6h-6"/></svg></button>
       <button type="button" class="quick-menu-action" id="quickExamPlan">▦ <span>Plan</span></button>
 
       <button type="button" class="quick-menu-action quick-display-action" id="quickDisplay" title="Endre visning av lærer og rom" aria-label="Endre visning"><span class="quick-display-icon" aria-hidden="true">◉</span><span class="quick-display-label">Begge</span></button>
