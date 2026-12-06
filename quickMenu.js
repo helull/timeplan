@@ -56,7 +56,7 @@ if (trigger) {
       <button type="button" class="quick-week-arrow" data-direction="1" aria-label="Neste uke" title="Neste uke">▼</button>`;
     document.body.appendChild(navPanel);
     const weekNumber = navPanel.querySelector('#quickDesktopWeekNumber');
-    const syncWeekNumber = () => { weekNumber.textContent = String(getDisplayedWeekNumber() || '–'); };
+    let weekPulseTimer;const syncWeekNumber = () => { const value=String(getDisplayedWeekNumber() || '–');if(weekNumber.textContent===value)return;const previous=weekNumber.textContent;weekNumber.textContent=value;if(previous==='–'||navPanel.hidden)return;const counter=weekNumber.parentElement;counter.classList.remove('flash');void counter.offsetWidth;counter.classList.add('flash');clearTimeout(weekPulseTimer);weekPulseTimer=setTimeout(()=>counter.classList.remove('flash'),450); };
     const syncNavPanel = () => {
         const visible = menu.classList.contains('is-open') && desktopMode();
         navPanel.hidden = !visible;
@@ -538,6 +538,12 @@ quickDisplayStyle.textContent = `
   .quick-week-counter { display:flex; flex-direction:column; align-items:center; gap:1px; color:#334155; }
   .quick-week-counter span { font-size:9px; font-weight:750; letter-spacing:.8px; }
   .quick-week-counter strong { font-size:25px; line-height:28px; font-variant-numeric:tabular-nums; }
+.quick-desktop-week-nav .quick-week-arrow{width:36px!important;height:43px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:10px!important;border:1px solid #cad7e8!important;background:#fafcfe!important;color:#25486c!important;font-size:21px!important;box-shadow:none!important;transform:none!important}
+.quick-desktop-week-nav .quick-week-arrow:hover{background:#fff!important;color:#153e75!important}
+.quick-desktop-week-nav .quick-week-counter{opacity:1!important}
+.quick-desktop-week-nav .quick-week-counter.flash{animation:weekCounterPulse .45s ease}
+@keyframes weekCounterPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.quick-desktop-week-nav .quick-week-counter.flash{animation:none}}
   /* Lærermodus: diskret ramme, ikke rød bakgrunn. */
   #menuButton.teacher-mode.menu-button,
   #menuButton.teacher-mode.menu-button.is-open {
