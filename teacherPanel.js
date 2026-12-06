@@ -195,13 +195,46 @@ const installButton=document.getElementById("installTimeplan");
 }
 
 async function logoutUser() {
-    const message = isTeacher()
-        ? "Vil du logge ut som lærer?\n\nLærerlekser, blokkfag og andre lagrede opplysninger blir ikke slettet."
-        : "Vil du logge ut?\n\nHvis du har andre enheter knyttet til elevprofilen din, beholder du tilgangen til dine personlige lekser på disse. Du kan koble til denne enheten igjen med QR-kode.\n\nHvis dette er din siste tilknyttede enhet, mister du tilgangen til dine personlige lekser.\n\nRegistrerer du deg på nytt, opprettes en ny elevprofil, selv om du bruker samme navn.";
-    let svar = confirm(message);
-    if (!svar) {
-         return;
+    if (document.querySelector('[data-hds-logout]')) return;
+    // Last felles HDS-komponenter ved behov, uten å påvirke oppstarten.
+    let ui;
+    try {
+        const css = document.querySelector('link[data-hds-css]') || (() => {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet'; link.href = '/hds.css'; link.dataset.hdsCss = 'true';
+            document.head.append(link); return link;
+        })();
+        ui = await import('/hds-ui.js');
+        if (!css.sheet) await new Promise((resolve,reject) => {
+            const timer = setTimeout(() => reject(new Error('HDS CSS timeout')), 5000);
+            css.addEventListener('load',()=>{clearTimeout(timer);resolve()},{once:true});
+            css.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('HDS CSS'))},{once:true});
+            if(css.sheet){clearTimeout(timer);resolve()}
+        });
+    } catch(error) {
+        console.error('Kunne ikke laste HDS for utlogging',error);
+        document.querySelector('link[data-hds-css]')?.remove();
+        return;
     }
+    if (document.querySelector('[data-hds-logout]')) return;
+    const teacher = isTeacher();
+    const body = document.createElement('div');
+    const paragraph = (text, emphasis=false) => {
+        const p = document.createElement('p');
+        if(emphasis){const strong=document.createElement('strong');strong.textContent=text;p.append(strong)}
+        else p.textContent=text;
+        body.append(p);
+    };
+    if (teacher) {
+        paragraph('Lærerlekser, blokkfag og andre lagrede opplysninger blir ikke slettet.');
+    } else {
+        paragraph('Hvis du har andre enheter knyttet til elevprofilen din, beholder du tilgangen til dine personlige lekser på disse. Du kan koble til denne enheten igjen med QR-kode.');
+        paragraph('Hvis dette er din siste tilknyttede enhet, mister du tilgangen til dine personlige lekser.',true);
+        paragraph('Registrerer du deg på nytt, opprettes en ny elevprofil, selv om du bruker samme navn.');
+    }
+    const dialog = ui.modal({title:teacher?'Vil du logge ut som lærer?':'Vil du logge ut?',body,nested:true,actions:[{label:'Avbryt',value:false},{label:'Logg ut',value:true,primary:true}]});
+    dialog.element.dataset.hdsLogout='true';
+    if (await dialog.result !== true) return;
 
     // Vis riktig melding mens lærerøkten avsluttes.
     const overlay = document.getElementById("loadingOverlay");
@@ -216,7 +249,7 @@ async function logoutUser() {
     disableAdminMode();
     try { if(!isTeacher()) await detachCurrentStudentDevice(); await signOutSecurely(); } catch (error) {
         if (overlay) overlay.hidden = true;
-        alert("Kunne ikke logge ut. Prøv igjen.");
+        ui.modal({title:"Kunne ikke logge ut",body:"Prøv igjen.",nested:true,actions:[{label:"Lukk",value:true,primary:true}]});
         return;
     }
     localStorage.clear();
