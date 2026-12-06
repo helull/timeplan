@@ -2,7 +2,7 @@
 // REDIGER BARE TEKSTEN MELLOM AKSENTTEGNENE (`) NEDENFOR.
 // Linjeskift og avsnitt vises slik de er skrevet.
 const INFORMASJONSTEKST = 
-`Dette er et forsøk på å gi elevene en oversikt over egen skoletid.  Man kan legge inn lekser og markere når det er vurdering i egne fag. Prøveplanen gir en oversikt over hva som finnes av informasjon om planlagte vurderinger.
+`Dette er et forsøk på å gi elevene en oversikt over egen tid, både på skolen og fritid.  Man kan legge inn lekser og markere når det er vurdering i egne fag. Prøveplanen gir en oversikt over hva som finnes av informasjon om planlagte vurderinger. Ved å trykke "P" kan elevene også registrere aktiviteter utrenfor skoletid.  Denne funksjon er reservert elever.
 
 Velg dag og uke ved sveipe opp og ned eller piltaster opp/ned på datamaskin. Roter telefon til landskap for en enkel ukeoversikt.
 Legg inn lekse/prøve ved å trykke på blyanten på fagkortet. SKriver du ordet "prøve", "vurdering" eller "høring" i teksten, kommer det også i prøveplanen din.
