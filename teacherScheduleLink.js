@@ -129,13 +129,29 @@ export async function openTeacherLinkDialog({force=false,onSaved}={}) {
   const makeButton=(title,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.style.cssText='padding:10px 14px;border-radius:9px;cursor:pointer;border:1px solid #cbd5e1;background:'+(primary?'#2563eb':'#fff')+';color:'+(primary?'#fff':'#172033')+';font-weight:600';actions.append(b);return b;};
   const label=(text)=>{const l=document.createElement('label');l.textContent=text;l.style.cssText='display:block;margin:10px 0 6px;font-weight:600';main.append(l);return l;};
   const input=(placeholder,value='')=>{const el=document.createElement('input');el.type='text';el.placeholder=placeholder;el.value=value;el.style.cssText='box-sizing:border-box;width:100%;padding:10px;border:1px solid #94a3b8;border-radius:8px';main.append(el);return el;};
-  let mode=suggested?'suggestion':(names.length?'search':'custom');
+  const confirmed=record.link?.status==='bekreftet' && !!registered;
+  const imported=names.some(n=>normalize(n)===normalize(registered));
+  let mode=force&&confirmed?'summary':suggested?'suggestion':(names.length?'search':'custom');
   let chosen=suggested||'';
   let customValue=registered;
   let filter='';
   let busy=false;
   function show() {
     main.replaceChildren();actions.replaceChildren();status.textContent='';
+    heading.textContent=mode==='summary'?'Min tilknytning til timeplanen':'Knytt deg til timeplanen';
+    info.hidden=mode==='summary';
+    panel.querySelector('#teacherLinkSecondary')?.remove();
+    if(mode==='summary'){
+      const card=document.createElement('div');card.style.cssText='background:#f1f5f9;border-radius:10px;padding:16px;margin:12px 0';
+      const caption=document.createElement('div');caption.textContent='Ditt lærernavn';caption.style.cssText='font-size:14px;color:#475569';
+      const name=document.createElement('div');name.textContent=registered;name.style.cssText='font-size:24px;font-weight:700;margin:6px 0';
+      const verified=document.createElement('div');verified.textContent='✓ Bekreftet';verified.style.cssText='color:#167344;font-weight:600';
+      card.append(caption,name,verified);main.append(card);
+      if(imported){const p=document.createElement('p');p.textContent='Din personlige timeplan viser undervisningsøktene som er registrert på dette navnet.';main.append(p);}
+      const p=document.createElement('p');p.textContent='Når du oppretter blokkfag, er dette lærernavnet elevene vil se når de velger blokkfag.';main.append(p);
+      makeButton('Endre tilknytning').onclick=()=>{mode=names.length?'search':'custom';show();};
+      return;
+    }
     if(mode==='suggestion') {
       const small=document.createElement('p');small.textContent='Vi fant et mulig lærernavn:';main.append(small);
       const name=document.createElement('div');name.textContent=suggested;name.style.cssText='background:#f1f5f9;border-radius:10px;padding:16px;font-size:20px;font-weight:700';main.append(name);
@@ -175,7 +191,8 @@ export async function openTeacherLinkDialog({force=false,onSaved}={}) {
       if(names.length)makeButton('Velg fra timeplanen').onclick=()=>{mode='search';show();};
     }
     const secondary=document.createElement('div');secondary.style.cssText='display:flex;gap:12px;flex-wrap:wrap;margin-top:12px';panel.querySelector('#teacherLinkSecondary')?.remove();secondary.id='teacherLinkSecondary';
-    const later=document.createElement('button');later.type='button';later.textContent='Gjør det senere';later.style.cssText='border:0;background:transparent;color:#475569;text-decoration:underline;cursor:pointer;padding:4px';later.onclick=()=>save('senere');secondary.append(later);
+    if(confirmed&&force){makeButton('Tilbake').onclick=()=>{mode='summary';show();};}
+    const later=document.createElement('button');later.type='button';later.textContent='Gjør det senere';later.style.cssText='border:0;background:transparent;color:#475569;text-decoration:underline;cursor:pointer;padding:4px';later.onclick=()=>save('senere');if(!confirmed)secondary.append(later);
     // Behold eksisterende status 'ingen', men bruk en mer presis tekst i grensesnittet.
     const none=document.createElement('button');none.type='button';none.textContent='Ikke knytt til importert timeplan';none.style.cssText='border:0;background:transparent;color:#475569;text-decoration:underline;cursor:pointer;padding:4px';none.onclick=()=>save('ingen');secondary.append(none);
     panel.append(secondary);
