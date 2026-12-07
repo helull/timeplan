@@ -642,6 +642,7 @@ Regler:
 - Returner kun JSON
 - Ingen markdown
 - classId skal få verdi fra teksten i en liten boks oppe til venstre
+- Unntak: Hvis klassenavnet i boksen er BATA eller BATB, skal classId være henholdsvis 1BATA eller 1BATB. Behold alle andre klassenavn uendret.
 - Ingen forklaringer
 - weekday:
   Mandag=1
