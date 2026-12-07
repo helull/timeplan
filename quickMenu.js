@@ -317,7 +317,7 @@ if (trigger) {
         const newClassId = button.dataset.classId;
         if ((newClassId === '__teacher_view__' && currentScheduleView() === 'teacher') ||
             (newClassId === localStorage.getItem('classId') && currentScheduleView() === 'class')) {
-            hideClassPanel();
+            close();
             return;
         }
         changingClass = true;
@@ -377,7 +377,7 @@ if (trigger) {
             updatePlanButton();
             await refreshLinkedTeacherName();
             updateClassLabel();
-            hideClassPanel();
+            close();
         } catch (error) {
             console.error('Kunne ikke bytte klasse:', error);
             classStatus.textContent = 'Kunne ikke bytte timeplan';
