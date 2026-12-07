@@ -326,13 +326,7 @@ export async function openAdminPanel() {
 
 
                
-                <button class="admin-only" disabled id="importSchedule">
-                    Lag en timeplan
-                </button>
-                
-                <button class="admin-only" disabled  id="howToImport">
-                    AI-prompt
-                </button>
+                <button class="admin-only" data-admin-menu-only id="importSchedule" ${isAdmin()?"":"hidden disabled"}>Lag timeplan</button>
 
                 <div style="margin-top:18px;padding-top:10px;border-top:1px solid #cbd5e1;text-align:right;">
                     <button id="adminMode" style="background:transparent;color:#475569;border:1px solid #94a3b8;box-shadow:none;font-size:12px;font-weight:500;padding:5px 10px;min-height:28px;width:auto;margin:0;border-radius:6px;">Admin</button>
@@ -397,12 +391,7 @@ document.getElementById("approveTeachers")?.addEventListener("click",()=>{if(isA
             "click",
             openImportModal
         );
-    document
-    .getElementById("howToImport")
-    ?.addEventListener(
-        "click",
-        openImportHelpModal
-    );
+
 
     document
     .getElementById(
@@ -421,212 +410,8 @@ document.getElementById("approveTeachers")?.addEventListener("click",()=>{if(isA
     }
 }
 
-export function openImportModal() {
-
-    if (document.getElementById("importModal")) {
-        return;
-    }
-
-    document.body.insertAdjacentHTML(
-
-        "beforeend",
-
-        `
-        <div
-            class="modal"
-            id="importModal">
-
-            <div
-                class="modal-card">
-
-                <h2>
-                    Importer timeplan, se FØRST instruksjon i "Bruk AI !"
-                </h2>
-
-                <textarea
-                    id="scheduleJson"
-                    rows="20"
-                    style="width:100%;"></textarea>
-
-                <br><br>
-
-                <button id="saveSchedule">
-                    Lagre
-                </button>
-
-                <button id="closeImport">    
-                    Lukk
-                </button>
-
-            </div>
-
-        </div>
-        `
-    );
-
-
-    document
-        .getElementById("saveSchedule")
-        ?.addEventListener(
-            "click",
-            saveImportedSchedule
-        );
-    document
-       .getElementById(
-        "closeImport"
-    )
-    ?.addEventListener(
-        "click",
-        closeImportPanel
-    );
-    
-}
-export function openImportHelpModal() {
-
-    if (
-        document.getElementById(
-            "importHelpModal"
-        )
-    ) {
-        return;
-    }
-
-    document.body.insertAdjacentHTML(
-
-        "beforeend",
-
-        `
-        <div
-            class="modal"
-            id="importHelpModal">
-
-            <div
-                class="modal-card">
-
-                <h2>
-                    Import fra bilde
-                </h2>
-
-                <p>
-                    1. Ta skjermbilde av timeplanen til EN klasse i inSchool, velg timeplanvisning, så f.eks "1STA". Bildet må få med alle øktene i ett og samme bilde, forminsk visningen nok!
-                </p>
-
-                <p>
-                    2. Åpne Copilot eller ChatGPT.
-                </p>
-
-                <p>
-                    3. Lim inn bildet.
-                </p>
-
-                <p>
-                    4. Kopier prompten nedenfor.
-                </p>
-                <p>
-                    5. Lim JSON-koden inn i "Lag en timeplan" i forrig meny.
-                </p>
-
-                <textarea
-                    readonly
-                    rows="15"
-                    style="width:100%;">
-
-Les timeplanbildet.
-
-Returner KUN gyldig JSON.
-
-Format:
-
-{
-  "classId": "1STB",
-  "lessons": []
-}
-
-Regler:
-
-- Returner kun JSON
-- Bytt ut verdien i classId med det som står i boksen oppe til venstre i bildet
-- Ingen markdown
-- Ingen forklaringer
-- weekday:
-  Mandag=1
-  Tirsdag=2
-  Onsdag=3
-  Torsdag=4
-  Fredag=5
-- Ett objekt per undervisningsøkt
-- lessonId skal være unik
-- Ta med subject
--- Hvis subject eller tekst nedenfor denne er "Blokk", skal subject være "<subject> - Blokk"
--- Hvis det en dag er flere økter på SAMME tidspunkt, skal du kun lage en eneste økt.  Økten skal få subject "Blokk".  Det er viktig at du ikke hopper over denne timen, den skal være med, men siden subjectnavn er uklart pga flere muligheter, skal du gi subject navnet "Blokk"
-- Ta med teacherName hvis synlig.  Hvis det finnes flere lærere, skal teacherName være tom
-- Ta med roomName hvis synlig.  Hvis det finnes flere rom, skal roomName være tom
-- Ta med start og end. Hvis start og end ikke er synlig, sammenlign med tidene i nabodagene.
-- Ikke ta med color
-- JSON skal kunne leses direkte av JSON.parse()
-                </textarea>
-
-                <br><br>
-
-                <button
-                    id="copyPrompt">
-
-                    Kopier prompt
-
-                </button>
-
-                <button
-                    id="closeImportHelp">
-
-                    Lukk
-
-                </button>
-
-            </div>
-
-        </div>
-        `
-
-    );
-
-    document
-        .getElementById(
-            "copyPrompt"
-        )
-        ?.addEventListener(
-            "click",
-            copyImportPrompt
-        );
-
-    document
-        .getElementById(
-            "closeImportHelp"
-        )
-        ?.addEventListener(
-            "click",
-            () => {
-
-                document
-                    .getElementById(
-                        "importHelpModal"
-                    )
-                    ?.remove();
-
-            }
-        );
-        document
-       .getElementById(
-        "closeImportHelp"
-    )
-    ?.addEventListener(
-        "click",
-        closeImportHelpPanel
-    );
-}
-
-async function copyImportPrompt() {
-
-    const prompt = `Les timeplanbildet.
+let importOpening=false;
+const importPrompt = `Les timeplanbildet.
 
 Returner KUN gyldig JSON.
 
@@ -660,50 +445,43 @@ Regler:
 - Ta med start og end. Hvis det ikke er mulig å lese start og end, sammenlign med nabodagene og bruk de riktige verdiene.
 - Ikke ta med color
 - JSON skal kunne leses direkte av JSON.parse()`;
-
-    await navigator.clipboard.writeText(
-        prompt
-    );
-
-    alert(
-        "Prompt kopiert."
-    );
-
+function parseScheduleImport(value) {
+    const data=JSON.parse(value);
+    if (!data || typeof data.classId !== 'string' || !data.classId.trim() || data.classId.includes('/') || !Array.isArray(data.lessons) || !data.lessons.length) throw Error('Mangler gyldig klassenavn eller undervisningsøkter.');
+    if(data.lessons.some(l=>!l || typeof l!=='object' || Array.isArray(l))) throw Error('Ugyldig undervisningsøkt.');
+    data.classId=data.classId.trim();
+    if(data.classId==='BATA'||data.classId==='BATB') data.classId='1'+data.classId;
+    return data;
 }
-
-async function saveImportedSchedule() {
-
-    const jsonText =
-        document.getElementById(
-            "scheduleJson"
-        ).value;
-
+export async function openImportModal() {
+    if (!isAdmin() || importOpening || document.getElementById('importModal')) return;
+    importOpening=true;
     try {
-
-        const data =
-            JSON.parse(jsonText);
-
-        if (!data.classId) {
-
-            alert(
-                "Mangler classId"
-            );
-
-            return;
-
-        }
-
-       if (!Array.isArray(data.lessons)) {
-
-    alert(
-        "Mangler lessons-array"
-    );
-
-    return;
-
-}
-
-const lessons = data.lessons.map(
+        if ((await verifiedIdentity())?.role !== 'admin' || !isAdmin()) return;
+        if(!document.querySelector('link[href*="/hds.css"]')) {const link=document.createElement('link');link.rel='stylesheet';link.href='/hds.css?v=1.1';document.head.append(link);}
+        const ui=await import('/hds-ui.js');
+        if(!isAdmin()) return;
+        const body=document.createElement('div');
+        body.innerHTML=`<div style="display:grid;gap:12px;font-size:14px;line-height:1.45">
+        <section><strong>1. Ta skjermbilde</strong><p style="margin:4px 0">Åpne timeplanvisningen for én klasse i InSchool, f.eks. 1STA. Forminsk visningen slik at alle ukens undervisningsøkter kommer med i samme bilde.</p></section>
+        <section style="border-top:1px solid #dce5ef;padding-top:10px"><strong>2. Bruk AI</strong><p style="margin:4px 0 8px">Åpne Copilot eller ChatGPT. Lim inn bildet og deretter prompten.</p><button type="button" id="copyPrompt" class="hds-button hds-button--secondary">Kopier prompt</button><span id="copyStatus" role="status" style="margin-left:8px"></span></section>
+        <section style="border-top:1px solid #dce5ef;padding-top:10px"><strong>3. Lim inn resultatet</strong><p style="margin:4px 0">Kopier JSON-koden fra AI og lim den inn her.</p><textarea id="scheduleJson" rows="2" aria-label="JSON-kode" placeholder="Lim inn JSON-koden her …" style="box-sizing:border-box;width:100%;resize:vertical;font:13px monospace"></textarea><div style="display:flex;align-items:center;gap:8px;justify-content:space-between"><span id="importStatus" role="status"></span><button type="button" id="expandImport" class="hds-button hds-button--secondary" aria-expanded="false">Utvid</button></div><button type="button" id="saveSchedule" class="hds-button hds-button--primary" style="width:100%;margin-top:8px" disabled>Lag timeplan</button><button type="button" id="anotherSchedule" class="hds-button hds-button--secondary" style="width:100%;margin-top:8px" hidden>Lag en til</button></section></div>`;
+        const dlg=ui.modal({title:'Lag timeplan',body,nested:true});
+        dlg.element.id='importModal';dlg.element.style.width='min(540px,calc(100% - 24px))';
+        const $=id=>body.querySelector('#'+id), field=$('scheduleJson'), save=$('saveSchedule'), status=$('importStatus'), another=$('anotherSchedule');
+        let busy=false,done=false;
+        const validate=()=>{save.disabled=true;if(busy||done)return;status.textContent='';if(!field.value.trim())return;try{const d=parseScheduleImport(field.value);status.textContent='✓ '+d.classId+' · '+d.lessons.length+' undervisningsøkter';status.style.color='#176a46';save.disabled=!isAdmin();}catch(e){status.textContent='Kontroller JSON-koden.';status.style.color='#b91c1c';}};
+        field.addEventListener('input',validate);
+        $('expandImport').onclick=()=>{const expanded=field.rows===2;field.rows=expanded?10:2;$('expandImport').textContent=expanded?'Forminsk':'Utvid';$('expandImport').setAttribute('aria-expanded',String(expanded));};
+        $('copyPrompt').onclick=async()=>{if(!isAdmin())return;try{await navigator.clipboard.writeText(importPrompt);$('copyPrompt').textContent='✓ Prompt kopiert';$('copyStatus').textContent='Klar for AI';$('copyStatus').style.color='#176a46';}catch(e){$('copyStatus').textContent='Kunne ikke kopiere prompten.';}};
+        another.onclick=()=>{done=false;field.disabled=false;field.value='';field.rows=2;$('expandImport').textContent='Utvid';$('expandImport').setAttribute('aria-expanded','false');another.hidden=true;validate();field.focus();};
+        save.onclick=async()=>{if(busy||done||!isAdmin())return;busy=true;save.disabled=true;field.disabled=true;try{
+            if((await verifiedIdentity())?.role!=='admin'||!isAdmin())throw Error('Krever administratorrettigheter.');
+            const data=parseScheduleImport(field.value);
+            const existing=await getDoc(doc(db,'schedules',data.classId));
+            if(existing.exists() && !await ui.confirmAction({title:'Erstatt timeplan?',body:'Timeplanen for '+data.classId+' finnes allerede. Vil du erstatte den?',label:'Erstatt timeplan',nested:true}))return;
+            if(!isAdmin()||(await verifiedIdentity())?.role!=='admin'||!dlg.element.open)throw Error('Importen er avbrutt.');
+            const lessons = data.lessons.map(
     lesson => ({
         lessonId: lesson.lessonId || "",
         subject: lesson.subject || "",
@@ -746,25 +524,14 @@ await setDoc(
 
         
         
-        alert(
-            `Timeplan for ${data.classId} lagret`
-        );
 
-        console.log(data);
-
-    }
-
-    catch (error) {
-
-        console.error(error);
-
-        alert(
-            error.message
-        );
-
-    }
-
+            done=true;status.textContent='✓ Timeplan for '+data.classId+' lagret.';status.style.color='#176a46';another.hidden=false;
+        }catch(e){status.textContent=e.message;status.style.color='#b91c1c';}finally{busy=false;field.disabled=done;save.disabled=done||!isAdmin();}};
+        const revoke=()=>{if(!isAdmin()&&dlg.element.open)dlg.close();};
+        window.addEventListener('admin-mode-changed',revoke);dlg.result.then(()=>window.removeEventListener('admin-mode-changed',revoke));
+    }catch(e){alert('Kunne ikke åpne import: '+e.message);}finally{importOpening=false;}
 }
+export function openImportHelpModal(){return openImportModal();}
 
 function toggleTeacherNames() {
 
