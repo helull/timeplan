@@ -31,6 +31,24 @@
 .lesson .homework-button[data-lesson]:active{transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.14);}
 </style>
 <!-- END reversible pencil depth test -->
+
+<!-- BEGIN reversible homework and progress depth test -->
+<style>
+.lesson .progress-plan-icon{
+ background:linear-gradient(to bottom,rgba(255,255,255,.27),rgba(255,255,255,.12))!important;
+ border:1px solid rgba(255,255,255,.16)!important;
+ border-radius:50%!important;
+ box-shadow:0 2px 0 rgba(0,0,0,.19),0 3px 4px rgba(0,0,0,.18)!important;
+ transition:transform .1s ease,box-shadow .1s ease;
+}
+.lesson .progress-plan-icon:active{transform:translateY(2px)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.14)!important;}
+.presis-preview .lesson.precise-small .teacher-homework-preview{
+ box-shadow:0 2px 0 rgba(0,0,0,.19),0 3px 4px rgba(0,0,0,.18)!important;
+ transition:transform .1s ease,box-shadow .1s ease;
+}
+.presis-preview .lesson.precise-small .teacher-homework-preview:active{transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.14)!important;}
+</style>
+<!-- END reversible homework and progress depth test -->
 </head>
 <body>
 <button class="menu-button" id="menuButton" type="button">☰</button>
