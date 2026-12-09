@@ -24,7 +24,6 @@ if (trigger) {
       <button type="button" class="quick-menu-action" id="quickExamPlan">▦ <span>Plan</span></button>
 
       <button type="button" class="quick-menu-action quick-display-action" id="quickDisplay" title="Endre visning av lærer og rom" aria-label="Endre visning"><span class="quick-display-icon" aria-hidden="true">◉</span><span class="quick-display-label">Begge</span></button>
-      <button type="button" class="quick-menu-action quick-class-action" id="quickClass" aria-haspopup="listbox" aria-expanded="false" title="Bytt klasse" hidden>♧ <span class="quick-class-label">Klasse</span>⌄</button>
       <button type="button" class="quick-menu-action" id="quickMore" aria-label="Lærer og innstillinger" title="Lærer og innstillinger"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18M8 2v6M16 9v6M9 16v6"/></svg></button>`;
     trigger.insertAdjacentElement('afterend', menu);
     const refreshButton = menu.querySelector('#quickRefresh');
@@ -184,16 +183,28 @@ if (trigger) {
     applyDisplayMode();
 
     // Klassevelgeren er en integrert, utvidbar del av hurtigmenyen.
-    const classButton = menu.querySelector('#quickClass');
+    const classButton = document.createElement('button');
+    classButton.type = 'button'; classButton.id = 'quickClass'; classButton.className = 'menu-button teacher-schedule-selector';
+    classButton.hidden = true; classButton.setAttribute('aria-expanded','false'); classButton.setAttribute('aria-controls','quickClassPanel');
+    classButton.innerHTML = '<span class="quick-class-label"></span><span aria-hidden="true">⌄</span>';
+    document.body.appendChild(classButton);
+    function placeClassButton(){
+        const r=trigger.getBoundingClientRect();
+        classButton.style.top=Math.round(r.top+(r.height-32)/2)+'px';
+        classButton.style.right=Math.round(document.documentElement.clientWidth-r.left+4)+'px';
+    }
+    window.addEventListener('resize',placeClassButton);
+    new ResizeObserver(placeClassButton).observe(trigger);
+    placeClassButton();
     const classPanel = document.createElement('div');
     classPanel.id = 'quickClassPanel';
     classPanel.className = 'quick-class-panel';
     classPanel.hidden = true;
     classPanel.innerHTML = `
-      <div class="quick-class-heading"><strong>Velg timeplan</strong><button type="button" class="quick-class-collapse" aria-label="Lukk klassevalg">⌃</button></div>
+      <div class="quick-class-heading"><div class="quick-own-choice"></div><button type="button" class="quick-class-collapse" aria-label="Lukk klassevalg">⌃</button></div>
       <div id="quickClassChoices" class="quick-class-choices" role="group" aria-label="Tilgjengelige timeplaner"></div>
       <span class="quick-class-status" aria-live="polite"></span>`;
-    menu.appendChild(classPanel);
+    document.body.appendChild(classPanel);
     const classChoices = classPanel.querySelector('#quickClassChoices');
     const classStatus = classPanel.querySelector('.quick-class-status');
     let classesLoaded = false;
@@ -207,15 +218,14 @@ if (trigger) {
     function updateClassLabel() {
         const own = currentScheduleView() === 'teacher';
         const classId = own ? (teacherInitials(linkedTeacherName)||'Lærer') : (localStorage.getItem('classId') || '1STA');
-        classButton.firstChild.textContent = own ? '' : '♧ ';
-        classButton.querySelector('svg')?.remove();
-        if(own) classButton.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg> ');
         classButton.querySelector('.quick-class-label').textContent = classId;
         classButton.title = 'Bytt klasse (nå: ' + classId + ')';
         classButton.setAttribute('aria-label', 'Bytt klasse. Nåværende klasse: ' + classId);
     }
     function refreshTeacherControls() {
         classButton.hidden = !isTeacher();
+        document.body.classList.toggle('teacher-schedule-selector-active',isTeacher());
+        placeClassButton();
         menu.querySelector('#quickMore').classList.toggle('teacher-active',isTeacher());
         updateClassLabel();
         if (!isTeacher()) hideClassPanel();
@@ -246,7 +256,8 @@ if (trigger) {
             button.disabled = changingClass;
             parent.appendChild(button);
         }
-        addChoice({id: '__teacher_view__', name: 'Som lærer'}, classChoices, true);
+        const ownChoice=classPanel.querySelector('.quick-own-choice'); ownChoice.replaceChildren();
+        addChoice({id: '__teacher_view__', name: 'Som lærer'}, ownChoice, true);
         for (const category of ['ST1', 'ST2', 'ST3', 'BA1', 'BA2']) {
             const items = classItems.filter(item => classCategory(item.id) === category)
                 .sort((a, b) => a.id.localeCompare(b.id, 'en', {numeric: true}));
@@ -267,30 +278,19 @@ if (trigger) {
     // Plasser klassepanelet under HOVEDmenyknappen på telefon i portrett.
     // På PC beholder panelet den vanlige forankringen i hurtigmenyen.
     function positionClassPanel() {
-        const phonePortrait = window.matchMedia('(max-width: 650px) and (orientation: portrait)').matches;
-        if (!phonePortrait) {
-            // Desktop: behold panelet som en del av hurtigmenyen.
-            if (classPanel.parentElement !== menu) menu.appendChild(classPanel);
-            classPanel.style.removeProperty('left');
-            classPanel.style.removeProperty('top');
-            return;
-        }
-        // Viktig: Hurtigmenyen har transform/animasjon. En fixed-posisjonert
-        // etterkommer blir da posisjonert relativt til menyen, IKKE vinduet.
-        // Flytt panelet til body for å bruke skjermkoordinater korrekt.
-        if (classPanel.parentElement !== document.body) document.body.appendChild(classPanel);
-        const anchor = trigger.getBoundingClientRect();
+        const anchor = classButton.getBoundingClientRect();
         const viewportWidth = document.documentElement.clientWidth;
-        const panelWidth = Math.min(296, viewportWidth - 12);
-        const left = Math.max(6, Math.min(viewportWidth - panelWidth - 6,
-            anchor.right - panelWidth));
-        classPanel.style.left = Math.round(left) + 'px';
-        classPanel.style.top = Math.round(anchor.bottom + 7) + 'px';
+        const panelWidth = Math.min(matchMedia('(min-width: 651px)').matches ? 360 : 296, viewportWidth-12);
+        classPanel.style.width=panelWidth+'px';
+        classPanel.style.left=Math.round(Math.max(6,Math.min(viewportWidth-panelWidth-6,anchor.right-panelWidth)))+'px';
+        classPanel.style.top=Math.round(anchor.bottom+7)+'px';
+        classPanel.style.maxHeight=Math.max(80,innerHeight-anchor.bottom-13)+'px';
     }
     window.addEventListener('resize', () => { if (!classPanel.hidden) positionClassPanel(); });
     classButton.addEventListener('click', async () => {
         if (!isTeacher()) return;
         if (!classPanel.hidden) { hideClassPanel(); return; }
+        close();
         positionClassPanel();
         classPanel.hidden = false;
         classButton.setAttribute('aria-expanded', 'true');
@@ -311,7 +311,7 @@ if (trigger) {
         }
     });
     classPanel.querySelector('.quick-class-collapse').addEventListener('click', hideClassPanel);
-    classChoices.addEventListener('click', async event => {
+    classPanel.addEventListener('click', async event => {
         const button = event.target.closest('button[data-class-id]');
         if (!button || changingClass || !isTeacher()) return;
         const newClassId = button.dataset.classId;
@@ -386,7 +386,8 @@ if (trigger) {
             if (!classPanel.hidden) renderClassChoices();
         }
     });
-    window.addEventListener('schedule-view-changed', () => { updateClassLabel(); updatePlanButton(); refreshLinkedTeacherName(); });
+    window.addEventListener('schedule-ready', refreshTeacherControls);
+    window.addEventListener('schedule-view-changed', () => { refreshTeacherControls(); updatePlanButton(); refreshLinkedTeacherName(); });
     refreshTeacherControls();
     updatePlanButton();
     refreshLinkedTeacherName();
@@ -405,7 +406,7 @@ if (trigger) {
         const opening = !menu.classList.contains('is-open');
         refreshTeacherControls();
         refreshLinkedTeacherName();
-        if (!opening) hideClassPanel();
+        hideClassPanel();
         document.body.classList.toggle('quick-display-menu-open', opening);
         menu.classList.toggle('is-open', opening);
         syncNavPanel();
@@ -493,7 +494,7 @@ if (trigger) {
         else openToolsPanel();
     });
     document.addEventListener('pointerdown', event => {
-        if (!trigger.contains(event.target) && !menu.contains(event.target) && !classPanel.contains(event.target) && !navPanel.contains(event.target)) close();
+        if (!trigger.contains(event.target) && !classButton.contains(event.target) && !menu.contains(event.target) && !classPanel.contains(event.target) && !navPanel.contains(event.target)) close();
     });
     document.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
@@ -629,3 +630,14 @@ html body #menuButton.menu-button{width:44px!important;height:44px!important;bac
 #quickMore.teacher-active{color:#176b59!important}
 @media(prefers-reduced-motion:reduce){#menuButton::before,#menuButton::after{transition:none}}
 `;document.head.append(iconStyle);
+
+const selectorStyle=document.createElement('style');selectorStyle.textContent=`
+#quickClass.teacher-schedule-selector{position:fixed!important;left:auto!important;bottom:auto!important;z-index:310!important;display:flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;height:32px!important;padding:0 9px!important;margin:0!important;border:1.5px solid white!important;border-radius:999px!important;background:color-mix(in srgb,var(--bg,#f4f6fb) 65%,transparent)!important;color:#253858!important;font-size:13px!important;font-weight:750;box-shadow:none!important;white-space:nowrap}
+#quickClass[hidden],body:not([data-schedule-ready="true"]) #quickClass,body.quick-display-menu-open #quickClass,body:has(.register-screen:not([hidden])) #quickClass,body.teacher-schedule-selector-active #privateModeButton{display:none!important}
+#quickClassPanel.quick-class-panel{position:fixed!important;right:auto!important;z-index:10000;overflow:auto}
+#quickClassPanel .quick-own-choice{flex:1;min-width:0}
+#quickClassPanel .quick-own-choice button{width:100%;margin:0!important;background:#e6f2ed!important;color:#245b45!important;border:1px solid #bad9cb!important;padding:4px 8px!important;min-height:22px!important;font-size:12px!important}
+#quickClassPanel .quick-own-choice button.is-selected{background:#cbe7d9!important}
+#quickClassPanel .quick-class-heading{gap:5px}
+@media(orientation:landscape) and (max-height:550px){#quickClass.teacher-schedule-selector{font-size:11px!important;padding:0 6px!important;height:28px!important;background:color-mix(in srgb,var(--bg,#f4f6fb) 48%,transparent)!important}}
+`;document.head.append(selectorStyle);
