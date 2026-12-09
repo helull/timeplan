@@ -18,6 +18,19 @@
 <link rel="stylesheet" href="lekse_lenker.css">
 <link rel="stylesheet" href="infoModal.css">
 <link rel="stylesheet" href="sveipeveiledning.css">
+
+<!-- BEGIN reversible pencil depth test -->
+<style>
+.lesson .homework-button[data-lesson]{
+ background:linear-gradient(to bottom,rgba(255,255,255,.27),rgba(255,255,255,.12));
+ border:1px solid rgba(255,255,255,.16);
+ box-shadow:0 2px 0 rgba(0,0,0,.19),0 3px 4px rgba(0,0,0,.18);
+ transition:transform .1s ease,box-shadow .1s ease,background .1s ease;
+}
+.lesson .homework-button[data-lesson]:hover{background:linear-gradient(to bottom,rgba(255,255,255,.35),rgba(255,255,255,.18));}
+.lesson .homework-button[data-lesson]:active{transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.14);}
+</style>
+<!-- END reversible pencil depth test -->
 </head>
 <body>
 <button class="menu-button" id="menuButton" type="button">☰</button>
