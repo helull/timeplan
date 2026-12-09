@@ -649,6 +649,7 @@ const selectorStyle=document.createElement('style');selectorStyle.textContent=`
 #quickClassPanel .quick-own-choice button.is-selected{background:#cbe7d9!important}
 #quickClassPanel .quick-class-heading{gap:5px}
 @media(orientation:landscape) and (max-height:550px){#quickClass.teacher-schedule-selector{font-size:14px!important;padding:0 7px!important;height:28px!important}}
+@media(hover:hover) and (pointer:fine){#quickClass.teacher-schedule-selector:hover:not(:active):not([aria-expanded="true"]){transform:translateY(1.5px)!important;box-shadow:0 1.5px 0 #aeb5c2,0 3px 3px #25385830!important}}
 #quickClass.teacher-schedule-selector:active,#quickClass.teacher-schedule-selector[aria-expanded="true"]{transform:translateY(3px)!important;box-shadow:0 1px 1px rgba(37,56,88,.2)!important}
 #quickClass.teacher-schedule-selector:focus-visible{outline:2px solid #315b96;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#quickClass.teacher-schedule-selector{transition:none!important}}
