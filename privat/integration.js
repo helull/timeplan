@@ -2,21 +2,30 @@ import {resolveStudentId} from "../studentPairing.js";
 const menu=document.querySelector("#menuButton");
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function animateMode(el,menu,forward,intro=false){
- const r=el.getBoundingClientRect(), bw=r.width, step=bw, start=r.left+bw/2, end=start+(forward?step:-step), right=forward?end+bw/2:start+bw/2;
- const blue="#315b96",green="#27845d", color=forward?blue:green, next=forward?green:blue;
+ const r=el.getBoundingClientRect(),bw=r.width,start=r.left+bw/2,end=start+(forward?bw:-bw),right=forward?end+bw/2:start+bw/2;
+ const color=forward?"#315b96":"#27845d",next=forward?"#27845d":"#315b96";
  const word=intro?(forward?"Private aktiviteter":"Skoleaktiviteter"):(forward?"Privat":"Skole");
- const first=forward?"P":"S", last=forward?"S":"P";
- const layer=document.createElement("span");Object.assign(layer.style,{position:"fixed",top:(r.top+3)+"px",height:r.height+"px",display:"flex",alignItems:"center",whiteSpace:"nowrap",font:"600 21px "+getComputedStyle(el).fontFamily,color,zIndex:"100001",pointerEvents:"none",lineHeight:"normal"});document.body.append(layer);
- const ring=document.createElement("span");Object.assign(ring.style,{position:"fixed",top:(r.top+(r.height-32)/2+(intro?0:3))+"px",height:"32px",border:"1px solid #cdd2dc",borderRadius:"16px",background:"linear-gradient(to bottom,#edf0f5 0%,#e1e4ec 12%,#e1e4ec 85%,#d5d9e3 100%)",boxShadow:"0 1px 1px #25385833",boxSizing:"border-box",pointerEvents:"none",zIndex:"100000"});document.body.append(ring);
- const measure=t=>{layer.textContent=t;return layer.getBoundingClientRect().width};const f=measure(first),full=measure(word),l=measure(last);
- const draw=(t,x,visible,reverse=false)=>{layer.textContent=t;layer.style.left=x+"px";const w=layer.getBoundingClientRect().width;layer.style.clipPath=reverse?"inset(0 0 0 "+Math.max(0,w-visible)+"px)":"inset(0 "+Math.max(0,w-visible)+"px 0 0)";};
+ const first=forward?"P":"S",last=forward?"S":"P";
+ document.querySelectorAll("[data-mode-animation]").forEach(n=>n.remove());
+ const surface=document.createElement("div");surface.dataset.modeAnimation="";
+ Object.assign(surface.style,{position:"fixed",top:(r.top+(r.height-32)/2+3)+"px",left:(start-16)+"px",width:"32px",height:"32px",border:"1px solid #cdd2dc",borderRadius:"16px",background:"linear-gradient(to bottom,#edf0f5 0%,#e1e4ec 12%,#e1e4ec 85%,#d5d9e3 100%)",boxShadow:"0 1px 1px #25385833",boxSizing:"border-box",pointerEvents:"none",zIndex:"100001",overflow:"hidden",display:"flex",alignItems:"center",justifyContent:"center",font:"600 21px "+getComputedStyle(el).fontFamily,color,whiteSpace:"nowrap"});
+ const label=document.createElement("span");label.textContent=first;surface.append(label);document.body.append(surface);
+ const original=el.textContent;el.textContent="";el.style.setProperty("opacity","0","important");
+ if(menu){menu.style.transition="none";menu.style.opacity=forward?"1":"0";}
+ const ctx=document.createElement("canvas").getContext("2d");ctx.font=surface.style.font;const full=Math.max(32,ctx.measureText(word).width+24);
  const tween=(ms,fn)=>new Promise(resolve=>{let zero;function tick(now){zero??=now;const t=Math.min(1,(now-zero)/ms);fn(t*t*(3-2*t));if(t<1)requestAnimationFrame(tick);else resolve()}requestAnimationFrame(tick)});
- const duration=intro?600:500,hold=intro?800:200;const pad=16-f/2;let rx=start-16,rw=32;const outline=(x,w,c)=>{rx=x;rw=w;ring.style.left=x+"px";ring.style.width=w+"px";ring.style.borderColor="#cdd2dc";};outline(rx,rw,color);
- el.style.setProperty("opacity","0","important");if(menu){menu.style.transition="none";menu.style.opacity=forward?"1":"0";}
- try{await tween(duration,t=>{const v=f+(full-f)*t;const w=32+(Math.max(32,full+2*pad)-32)*t;const x=forward?Math.min(start-16,right-w):start+16-w;outline(x,w,color);draw(word,x+pad,v);if(forward&&menu)menu.style.opacity=1-t;});await wait(hold);
- const x0=rx,w0=rw;
- await tween(duration,t=>{const x=x0+(end-16-x0)*t,w=w0+(32-w0)*t;outline(x,w,t<.5?color:next);if(t<.5){layer.style.color=color;draw(word,x+pad,Math.max(0,w-2*pad));layer.style.opacity=1-2*t;}else{layer.style.color=next;draw(last,x+w/2-l/2,l);layer.style.opacity=2*t-1;}if(menu&&!forward)menu.style.opacity=t;});if(intro){ring.style.top=(r.top+(r.height-32)/2)+"px";layer.style.top=r.top+"px";ring.style.boxShadow="0 3px 0 #aeb5c2,0 5px 5px #25385838";}
- }finally{if(intro){el._introCleanup=(reveal=true)=>{ring.remove();layer.remove();if(reveal)el.style.removeProperty("opacity");};}else if(!intro&&forward){el._modeCleanup=()=>{ring.remove();layer.remove();el.style.removeProperty("opacity");};}else{ring.remove();layer.remove();el.style.removeProperty("opacity");}}
+ const duration=intro?600:500,hold=intro?800:200;
+ const expanded=forward?Math.min(start-16,right-full):start+16-full;
+ const draw=(x,w)=>{surface.style.left=x+"px";surface.style.width=w+"px";};
+ const cleanup=(reveal=true)=>{surface.remove();if(reveal){el.textContent=original||first;el.style.removeProperty("opacity");}};
+ try{
+ label.textContent=word;
+ await tween(duration,t=>{draw(start-16+(expanded-start+16)*t,32+(full-32)*t);if(menu&&forward)menu.style.opacity=1-t;});
+ await wait(hold);
+ await tween(duration,t=>{draw(expanded+(end-16-expanded)*t,full+(32-full)*t);label.textContent=t<.5?word:last;label.style.opacity=Math.abs(2*t-1);surface.style.color=t<.5?color:next;if(menu&&!forward)menu.style.opacity=t;});
+ label.textContent=last;label.style.opacity="1";
+ if(intro){await tween(90,t=>{surface.style.top=(r.top+(r.height-32)/2+3*(1-t))+"px";});surface.style.boxShadow="0 3px 0 #aeb5c2,0 5px 5px #25385838";}
+ }finally{if(intro)el._introCleanup=cleanup;else el._modeCleanup=cleanup;}
 }
 
 if(document.body.dataset.scheduleReady!=="true")await new Promise(resolve=>window.addEventListener("schedule-ready",resolve,{once:true}));
@@ -30,7 +39,7 @@ if(studentId&&menu){
  document.body.append(p,frame);
  const place=()=>{const r=menu.getBoundingClientRect();const s=getComputedStyle(menu);p.style.borderRadius=s.borderRadius;p.style.border=s.border;p.style.fontSize='21px';p.style.boxShadow=s.boxShadow;p.style.setProperty("height",r.height+"px","important");Object.assign(p.style,{top:r.top+"px",left:(r.left-r.width)+"px",right:"auto",width:r.width+"px",height:r.height+"px",overflow:"hidden",whiteSpace:"nowrap",padding:"0",zIndex:"99999",transition:"width .3s, left .3s"});};
  place();window.addEventListener("resize",place);const syncDialogs=()=>{const open=[...document.querySelectorAll(".modal,dialog[open],.quick-class-panel:not([hidden])")].some(el=>!el.hidden&&getComputedStyle(el).display!=="none"&&getComputedStyle(el).visibility!=="hidden"&&el.getClientRects().length>0);document.body.classList.toggle("private-dialog-open",open);};new MutationObserver(syncDialogs).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style","hidden","open"]});syncDialogs();new ResizeObserver(()=>{if(!busy&&!active&&!document.body.classList.contains("quick-display-menu-open"))place()}).observe(menu);
- let busy=false,ready=false,active=false,painted=false;frame.hidden=false;frame.style.visibility="hidden";frame.style.pointerEvents="none";frame.src="./privat/?embedded=1&v=20261209-render-fix";
+ let busy=false,ready=false,active=false,painted=false;frame.hidden=false;frame.style.visibility="hidden";frame.style.pointerEvents="none";frame.src="./privat/?embedded=1&v=20261209-one-button";
  function selectedIndex(){const weeks=[...document.querySelectorAll(".week")];const w=weeks.find(x=>x.classList.contains("active"))||weeks.find(x=>x.getBoundingClientRect().top>=-2&&x.getBoundingClientRect().top<innerHeight/2);const position=navigation.getPrivateSchoolPosition();const day=position.day;const n=position.week;const now=new Date();const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);const iso=new Date(Date.UTC(monday.getFullYear(),monday.getMonth(),monday.getDate()));const current=Math.round((iso-Date.UTC(2026,10,30))/86400000);const thursday=new Date(iso);thursday.setUTCDate(thursday.getUTCDate()+3);const yearStart=new Date(Date.UTC(thursday.getUTCFullYear(),0,1));const currentWeek=Math.ceil(((thursday-yearStart)/86400000+1)/7);let delta=n>0&&n<=53?n-currentWeek:0;if(delta>26)delta-=52;if(delta< -26)delta+=52;return current+delta*7+Math.max(0,day);}
  let pending=0;
 let privateRecords=[];let overlayQueued=false;
