@@ -281,6 +281,15 @@ if (trigger) {
         const anchor = classButton.getBoundingClientRect();
         const viewportWidth = document.documentElement.clientWidth;
         const panelWidth = Math.min(matchMedia('(min-width: 651px)').matches ? 360 : 296, viewportWidth-12);
+        const mobileLandscape = matchMedia('(orientation: landscape) and (max-height: 550px)').matches && !desktopMode();
+        if (mobileLandscape) {
+            const width = Math.min(360, Math.max(180, anchor.left-14));
+            classPanel.style.width=width+'px';
+            classPanel.style.left=Math.round(Math.max(6,anchor.left-width-8))+'px';
+            classPanel.style.top='6px';
+            classPanel.style.maxHeight=Math.max(80,innerHeight-12)+'px';
+            return;
+        }
         classPanel.style.width=panelWidth+'px';
         classPanel.style.left=Math.round(Math.max(6,Math.min(viewportWidth-panelWidth-6,anchor.right-panelWidth)))+'px';
         classPanel.style.top=Math.round(anchor.bottom+7)+'px';
