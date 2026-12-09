@@ -632,7 +632,7 @@ html body #menuButton.menu-button{width:44px!important;height:44px!important;bac
 `;document.head.append(iconStyle);
 
 const selectorStyle=document.createElement('style');selectorStyle.textContent=`
-#quickClass.teacher-schedule-selector{position:fixed!important;left:auto!important;bottom:auto!important;z-index:310!important;display:flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;height:32px!important;padding:0 9px!important;margin:0!important;border:1.5px solid white!important;border-radius:999px!important;background:linear-gradient(to bottom,#edf0f5 0%,#e1e4ec 12%,#e1e4ec 85%,#d5d9e3 100%)!important;color:#253858!important;font-size:16px!important;font-weight:800;box-shadow:0 3px 0 #aeb5c2,0 5px 5px rgba(37,56,88,.22)!important;white-space:nowrap;cursor:pointer;transition:transform .08s,box-shadow .08s!important}
+#quickClass.teacher-schedule-selector{position:fixed!important;left:auto!important;bottom:auto!important;z-index:310!important;display:flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;height:32px!important;padding:0 9px!important;margin:0!important;border:1px solid #cdd2dc!important;border-radius:999px!important;background:linear-gradient(to bottom,#edf0f5 0%,#e1e4ec 12%,#e1e4ec 85%,#d5d9e3 100%)!important;color:#253858!important;font-size:16px!important;font-weight:600;box-shadow:0 3px 0 #aeb5c2,0 5px 5px rgba(37,56,88,.22)!important;white-space:nowrap;cursor:pointer;transition:transform .08s,box-shadow .08s!important}
 #quickClass[hidden],body:not([data-schedule-ready="true"]) #quickClass,body.quick-display-menu-open #quickClass,body:has(.register-screen:not([hidden])) #quickClass,body.teacher-schedule-selector-active #privateModeButton{display:none!important}
 #quickClassPanel.quick-class-panel{position:fixed!important;right:auto!important;z-index:10000;overflow:auto}
 #quickClassPanel .quick-own-choice{flex:1;min-width:0}
@@ -640,7 +640,7 @@ const selectorStyle=document.createElement('style');selectorStyle.textContent=`
 #quickClassPanel .quick-own-choice button.is-selected{background:#cbe7d9!important}
 #quickClassPanel .quick-class-heading{gap:5px}
 @media(orientation:landscape) and (max-height:550px){#quickClass.teacher-schedule-selector{font-size:14px!important;padding:0 7px!important;height:28px!important}}
-#quickClass.teacher-schedule-selector:active{transform:translateY(3px)!important;box-shadow:0 1px 1px rgba(37,56,88,.2)!important}
+#quickClass.teacher-schedule-selector:active,#quickClass.teacher-schedule-selector[aria-expanded="true"]{transform:translateY(3px)!important;box-shadow:0 1px 1px rgba(37,56,88,.2)!important}
 #quickClass.teacher-schedule-selector:focus-visible{outline:2px solid #315b96;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){#quickClass.teacher-schedule-selector{transition:none!important}}
 `;document.head.append(selectorStyle);
