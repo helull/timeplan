@@ -67,10 +67,10 @@ async function animateMode(el,menu,forward,intro=false){
  const draw=(x,w)=>{surface.style.left=x+"px";surface.style.width=w+"px";};
  const cleanup=(reveal=true)=>{surface.remove();if(reveal){el.textContent=original||first;el.style.removeProperty("opacity");el.style.removeProperty("display");}};
  try{
- label.textContent=word;
- await tween(duration,t=>{draw(start-16+(expanded-start+16)*t,32+(full-32)*t);if(menu&&forward)menu.style.opacity=1-t;});
+ label.textContent=word;label.style.flexShrink="0";surface.style.justifyContent="flex-start";label.style.marginLeft=(16-ctx.measureText(first).width/2)+"px";label.style.clipPath="inset(0 "+(ctx.measureText(word).width-ctx.measureText(first).width)+"px 0 0)";
+ await tween(duration,t=>{label.style.clipPath="inset(0 "+((ctx.measureText(word).width-ctx.measureText(first).width)*(1-t))+"px 0 0)";draw(start-16+(expanded-start+16)*t,32+(full-32)*t);if(menu&&forward)menu.style.opacity=1-t;});
  await wait(hold);
- await tween(duration,t=>{draw(expanded+(end-16-expanded)*t,full+(32-full)*t);label.textContent=t<.5?word:last;label.style.opacity=Math.abs(2*t-1);surface.style.color=t<.5?color:next;if(menu&&!forward)menu.style.opacity=t;});
+ await tween(duration,t=>{draw(expanded+(end-16-expanded)*t,full+(32-full)*t);label.textContent=t<.5?word:last;if(t>=.5){surface.style.justifyContent="center";label.style.marginLeft="0";label.style.clipPath="none";}label.style.opacity=Math.abs(2*t-1);surface.style.color=t<.5?color:next;if(menu&&!forward)menu.style.opacity=t;});
  label.textContent=last;label.style.opacity="1";
  if(intro){await tween(90,t=>{surface.style.top=(r.top+(r.height-32)/2+3*(1-t))+"px";});surface.style.boxShadow="0 3px 0 #aeb5c2,0 5px 5px #25385838";}
  }finally{if(intro)el._introCleanup=cleanup;else el._modeCleanup=cleanup;}
