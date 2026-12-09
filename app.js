@@ -1,7 +1,7 @@
 import {resolveStudentId,redeemStudentPairing} from "./studentPairing.js";
 import { waitForTeacherApproval } from "./pendingTeacher.js";
 import { verifiedIdentity, signInStudent, signOutSecurely } from "./secureAuth.js";
-import { refreshPlanIcons } from "./progressPlanViewer.js";
+import { refreshPlanIcons } from "./progressPlanViewer.js?v=20261209-depth";
 import {getTeacherLink,openTeacherLinkDialog} from "./teacherScheduleLink.js";
 import {loadTeacherSchedule, invalidateTeacherScheduleCache} from "./teacherSchedule.js";
 import {
