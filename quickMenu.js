@@ -632,12 +632,12 @@ html body #menuButton.menu-button{width:44px!important;height:44px!important;bac
 `;document.head.append(iconStyle);
 
 const selectorStyle=document.createElement('style');selectorStyle.textContent=`
-#quickClass.teacher-schedule-selector{position:fixed!important;left:auto!important;bottom:auto!important;z-index:310!important;display:flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;height:32px!important;padding:0 9px!important;margin:0!important;border:1.5px solid white!important;border-radius:999px!important;background:color-mix(in srgb,var(--bg,#f4f6fb) 65%,transparent)!important;color:#253858!important;font-size:13px!important;font-weight:750;box-shadow:none!important;white-space:nowrap}
+#quickClass.teacher-schedule-selector{position:fixed!important;left:auto!important;bottom:auto!important;z-index:310!important;display:flex!important;align-items:center;justify-content:center;gap:4px;width:auto!important;min-width:44px;height:32px!important;padding:0 9px!important;margin:0!important;border:1.5px solid white!important;border-radius:999px!important;background:var(--bg,#f4f6fb)!important;color:#253858!important;font-size:13px!important;font-weight:750;box-shadow:none!important;white-space:nowrap}
 #quickClass[hidden],body:not([data-schedule-ready="true"]) #quickClass,body.quick-display-menu-open #quickClass,body:has(.register-screen:not([hidden])) #quickClass,body.teacher-schedule-selector-active #privateModeButton{display:none!important}
 #quickClassPanel.quick-class-panel{position:fixed!important;right:auto!important;z-index:10000;overflow:auto}
 #quickClassPanel .quick-own-choice{flex:1;min-width:0}
 #quickClassPanel .quick-own-choice button{width:100%;margin:0!important;background:#e6f2ed!important;color:#245b45!important;border:1px solid #bad9cb!important;padding:4px 8px!important;min-height:22px!important;font-size:12px!important}
 #quickClassPanel .quick-own-choice button.is-selected{background:#cbe7d9!important}
 #quickClassPanel .quick-class-heading{gap:5px}
-@media(orientation:landscape) and (max-height:550px){#quickClass.teacher-schedule-selector{font-size:11px!important;padding:0 6px!important;height:28px!important;background:color-mix(in srgb,var(--bg,#f4f6fb) 48%,transparent)!important}}
+@media(orientation:landscape) and (max-height:550px){#quickClass.teacher-schedule-selector{font-size:11px!important;padding:0 6px!important;height:28px!important;background:var(--bg,#f4f6fb)!important}}
 `;document.head.append(selectorStyle);
