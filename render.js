@@ -1033,11 +1033,13 @@ function openHomeworkViewer(
 // Compact teacher homework icons always open the full homework viewer.
 // Capture before an invisible preview link can navigate.
 document.addEventListener("click", event => {
-    const preview = event.target.closest?.(".presis-preview .lesson.precise-small .teacher-homework-preview");
+    const preview = event.target.closest?.(".lesson .teacher-homework-preview, .lesson .lesson-homework-preview");
     if (!preview) return;
+    if (!preview.closest(".precise-small") && event.target.closest("a")) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    openTeacherHomeworkViewer(preview.dataset.homework, preview.closest(".lesson"));
+    const viewer = preview.classList.contains("teacher-homework-preview") ? openTeacherHomeworkViewer : openHomeworkViewer;
+    viewer(preview.dataset.homework, preview.closest(".lesson"));
 }, true);
 
 
