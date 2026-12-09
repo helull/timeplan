@@ -203,7 +203,7 @@ export async function refreshPlanIcons(){
                 if(!plan?.text && (id.subject || id.blockCourseId) && links.has(scopeKey(id))) plan={...id,text:'Fremdriftsplanen ligger i OneNote.'};
                 if(plan?.text){
                     const icon=makeButton(()=>openPlanViewer(plan,null,card.querySelector(".teacher-homework-preview")?.dataset.homework||""));
-                    icon.style.cssText="display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;flex:0 0 20px;width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;padding:0!important;margin:0 3px 0 0!important;background:transparent!important;color:white;border:0!important;box-shadow:none!important;border-radius:0!important;cursor:pointer;position:static!important;";
+                    icon.style.cssText="display:inline-flex!important;align-items:center;justify-content:center;vertical-align:middle;flex:0 0 20px;width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;padding:0!important;margin:0 3px 0 0!important;background:linear-gradient(to bottom,rgba(255,255,255,.27),rgba(255,255,255,.12))!important;color:white;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 2px 0 rgba(0,0,0,.19),0 3px 4px rgba(0,0,0,.18)!important;border-radius:50%!important;cursor:pointer;position:static!important;";
                     const svg=icon.querySelector("svg");svg.setAttribute("width","14");svg.setAttribute("height","14");
                     const preview=card.querySelector(".teacher-homework-preview,.lesson-homework-preview");
                     if(preview){
