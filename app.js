@@ -82,7 +82,7 @@ import { studentExists } from "./studentService.js";
 import {
     showRegister
 }
-from "./register.js";
+from "./register.js?v=20261210-stafflogin";
 
 import {
     loadSchedule
