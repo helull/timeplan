@@ -95,6 +95,20 @@ html.presis-preview body .day>.lesson[data-precise].precise-small .lesson-homewo
  transform:translateY(2px)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.20)!important;
 }
 </style>
+<style id="portrait-tall-homework-layout">
+@media(orientation:portrait){
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row{
+ left:5px!important;right:28px!important;max-width:none!important;justify-content:flex-start!important;
+}
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row .progress-plan-icon{margin-left:auto!important}
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small):has(.precise-plan-row) > .lesson-homework-preview{
+ position:absolute!important;left:5px!important;bottom:32px!important;margin:0!important;
+}
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.precise-plan-row)) > .lesson-homework-preview{
+ position:absolute!important;left:5px!important;bottom:3px!important;margin:0!important;
+}
+}
+</style>
 </head>
 <body>
 <button class="menu-button" id="menuButton" type="button">☰</button>
