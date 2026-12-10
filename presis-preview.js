@@ -131,9 +131,13 @@ function layout(){
    if(label){if(!badge){badge=document.createElement("span");badge.className="precise-exam-label";card.querySelector(".lesson-top").after(badge)}if(badge.textContent!==label)badge.textContent=label}else if(badge)badge.remove();
    let row=card.querySelector(":scope > .precise-plan-row");
    const icon=card.querySelector(".progress-plan-icon"), teacher=card.querySelector(".teacher-homework-preview");
-   if(icon||teacher){
-    if(!row){row=document.createElement("div");row.className="precise-plan-row";const own=card.querySelector(":scope > .lesson-homework-preview");card.insertBefore(row,own||null)}
-    if(teacher&&teacher.parentNode!==row)row.prepend(teacher);
+   const own=card.querySelector(".lesson-homework-preview");
+   const tall=h>=120&&!small;
+   if(card.classList.contains("homework-tall")!==tall)card.classList.toggle("homework-tall",tall);
+   if(icon||teacher||own){
+    if(!row){row=document.createElement("div");row.className="precise-plan-row";card.append(row)}
+    if(own&&own.parentNode!==row)row.prepend(own);
+    if(teacher&&teacher.parentNode!==row)row.insertBefore(teacher,icon?.parentNode===row?icon:null);
     if(icon&&(icon.parentNode!==row||row.lastElementChild!==icon))row.append(icon);
    }else if(row)row.remove();
 
@@ -152,3 +156,53 @@ if(typeof ResizeObserver!=="undefined"){
  observer.observe(document.querySelector(".weeks"));
 }
 setInterval(queue,60000);queue();
+
+/* Progressive homework: one global reveal, native layout, no per-card measurement. */
+const revealStyle=document.createElement("style");
+revealStyle.textContent=`
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row{
+ position:absolute!important;inset:auto 28px 3px 5px!important;max-width:none!important;
+ display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:4px!important;
+ height:20px!important;min-height:20px!important;max-height:20px!important;
+}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
+ position:relative!important;inset:auto!important;box-sizing:border-box!important;display:block!important;
+ flex:0 0 19px!important;width:19px!important;min-width:19px!important;max-width:19px!important;
+ height:16px!important;min-height:16px!important;max-height:16px!important;margin:0!important;padding:0!important;
+ font-size:0!important;overflow:hidden!important;align-self:center!important;border-radius:4px!important;
+}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview)::before{
+ content:"▤"!important;position:absolute!important;inset:0!important;display:block!important;text-align:center;font-size:12px!important;line-height:15px!important;pointer-events:none;
+}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.homework-excerpt,.homework-inline-link){position:absolute!important;inset:0;opacity:0!important;pointer-events:none!important}
+@media (orientation:portrait), (min-width:901px){
+html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row{justify-content:flex-start!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
+ flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:16px!important;max-height:20px!important;
+ padding:1px 4px!important;font-size:11px!important;line-height:14px!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview)::before{content:none!important;display:none!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row :is(.homework-excerpt,.homework-inline-link){position:static!important;opacity:1!important;pointer-events:auto!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row .progress-plan-icon{margin-left:auto!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row{
+ position:relative!important;inset:auto!important;flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;
+ flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;padding-bottom:23px!important;box-sizing:border-box!important;gap:3px!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
+ align-self:stretch!important;flex:0 1 auto!important;max-height:none!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .lesson-homework-preview{flex-shrink:1!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .teacher-homework-preview{flex-shrink:3!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row :is(.homework-excerpt,.homework-inline-link){white-space:normal!important;overflow-wrap:anywhere!important;max-width:100%!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .progress-plan-icon{position:absolute!important;inset:auto 23px 0 auto!important}
+}
+`;
+document.head.append(revealStyle);
+function revealHomework(){
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const reveal=()=>document.documentElement.classList.add("homework-revealed");
+  if("requestIdleCallback" in window)window.requestIdleCallback(reveal,{timeout:1200});else setTimeout(reveal,100);
+ }));
+}
+if(document.body.dataset.scheduleReady==="true")revealHomework();
+else window.addEventListener("schedule-ready",revealHomework,{once:true});
