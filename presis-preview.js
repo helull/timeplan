@@ -123,7 +123,7 @@ function layoutHomework(card,pencil){
  const width=card.clientWidth-10;
  const line=16, overhead=6;
  const full=!phoneLandscape&&items.length>0&&available>=items.length*(line+overhead)+Math.max(0,items.length-1)*3&&width>=90;
- const short=!phoneLandscape&&!full&&card.clientHeight-headerBottom>=27&&width-(icon?24:0)-24>=items.length*64;
+ const short=items.length>0&&!phoneLandscape&&!full&&card.clientHeight-headerBottom>=27&&width-(icon?24:0)-24>=items.length*64;
  const mode=full?"full":short?"short":"icons";
  if(card.dataset.homeworkLayout!==mode)card.dataset.homeworkLayout=mode;
  if(card.classList.contains("precise-small")!==(mode==="icons"))card.classList.toggle("precise-small",mode==="icons");
@@ -166,8 +166,10 @@ function layout(){
   }
  }
 }
-let queued=false;function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;layout()})}
-new MutationObserver(queue).observe(document.querySelector(".weeks"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+const weeksRoot=document.querySelector(".weeks");
+const mutationOptions={childList:true,subtree:true,attributes:true,attributeFilter:["class"]};
+let queued=false;function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mutationObserver.disconnect();try{layout()}finally{mutationObserver.observe(weeksRoot,mutationOptions)}})}
+const mutationObserver=new MutationObserver(queue);mutationObserver.observe(weeksRoot,mutationOptions);
 window.addEventListener("resize",queue);
 window.visualViewport?.addEventListener("resize",queue);
 window.addEventListener("pageshow",queue);
