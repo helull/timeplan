@@ -118,11 +118,11 @@ function layoutHomework(card,pencil){
  if(!area){area=document.createElement("div");area.className="precise-homework-area";card.append(area)}
  const items=[own,teacher].filter(Boolean);
  const phoneLandscape=matchMedia("(orientation:landscape) and (max-width:900px)").matches || matchMedia("(orientation:landscape) and (pointer:coarse) and (max-height:600px)").matches;
- const headerBottom=Math.max(...Array.from(card.children).filter(el=>el!==row&&el!==area&&el!==pencil&&!items.includes(el)&&el!==icon&&getComputedStyle(el).position!=="absolute").map(el=>el.offsetTop+el.offsetHeight),0);
- const available=card.clientHeight-headerBottom-31;
+ const headerBottom=Math.max(...Array.from(card.children).filter(el=>el.matches(".lesson-top,.room-teacher,.teacher,.subject")&&el.getClientRects().length&&getComputedStyle(el).position!=="absolute").map(el=>el.offsetTop+el.offsetHeight),0);
+ const available=card.clientHeight-headerBottom-29-3;
  const width=card.clientWidth-10;
- const line=16, overhead=8;
- const full=!phoneLandscape&&items.length>0&&available>=items.length*(line+overhead)&&width>=90;
+ const line=16, overhead=6;
+ const full=!phoneLandscape&&items.length>0&&available>=items.length*(line+overhead)+Math.max(0,items.length-1)*3&&width>=90;
  const short=!phoneLandscape&&!full&&card.clientHeight-headerBottom>=27&&width-(icon?24:0)-24>=items.length*64;
  const mode=full?"full":short?"short":"icons";
  if(card.dataset.homeworkLayout!==mode)card.dataset.homeworkLayout=mode;
@@ -132,7 +132,7 @@ function layoutHomework(card,pencil){
  place(area,full?items:[]);
  area.style.top=(headerBottom+3)+"px";
  if(full){
-  const capacity=Math.max(items.length,Math.floor((available-items.length*overhead)/line));
+  const capacity=Math.max(items.length,Math.floor((available-items.length*overhead-Math.max(0,items.length-1)*3)/line));
   const canvas=layoutHomework.canvas||(layoutHomework.canvas=document.createElement("canvas"));
   const ctx=canvas.getContext("2d");
   const need=el=>{const cs=getComputedStyle(el);ctx.font=cs.fontSize+" "+cs.fontFamily;let count=0;for(const paragraph of (el.dataset.homework||el.textContent).split("\n")){let w=0;count++;for(const word of paragraph.split(/\s+/)){const size=ctx.measureText(word+" ").width;if(w&&w+size>width-12){count++;w=0}w+=size;while(w>width-12){count++;w-=width-12}}}return Math.max(1,count)};
