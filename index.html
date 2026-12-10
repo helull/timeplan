@@ -125,6 +125,10 @@ html.presis-preview body .day>.lesson[data-precise][data-homework-layout="full"]
 html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row > .progress-plan-icon{margin-left:auto!important}
 html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row:not(:has(.progress-plan-icon)) > .homework-button{margin-left:auto!important}
 html.presis-preview body .day>.lesson[data-precise][data-homework-layout] .precise-plan-row > .progress-plan-icon{position:relative!important}
+/* Flex spacer avoids inline !important margins on the progress icon. */
+html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row::after{content:"";flex:1 1 0;order:1;min-width:0}
+html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row > .progress-plan-icon{order:2}
+html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row > .homework-button{order:3}
 </style>
 
 </head>
