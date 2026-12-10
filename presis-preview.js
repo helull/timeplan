@@ -211,6 +211,17 @@ html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesso
 }
 html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):active{transform:translateY(2px)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)!important}
 `;
+revealStyle.textContent+=`
+@media (any-hover:hover){
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):hover,
+html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):hover{
+ transform:translateY(2px)!important;
+ box-shadow:inset 0 2px 3px rgba(0,0,0,.32)!important;
+}
+}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row{pointer-events:none!important}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview,.progress-plan-icon){pointer-events:auto!important}
+`;
 document.head.append(revealStyle);
 function revealHomework(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
