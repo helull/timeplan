@@ -110,7 +110,8 @@ document.head.append(css);
 const colors=["#60a5fa","#34d399","#f87171","#a78bfa","#fbbf24","#22d3ee","#fb7185","#4ade80","#c084fc","#f97316"]; const dark=["#2563eb","#059669","#dc2626","#7c3aed","#d97706","#0891b2","#be123c","#15803d","#9333ea","#c2410c"];
 const minutes=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s);return m?+m[1]*60 + +m[2]:NaN};
 
-function layoutHomework(card,pencil){
+const homeworkLayoutCache=new WeakMap();
+function layoutHomework(card,pencil,h,dayWidth){
  const own=card.querySelector(".lesson-homework-preview"), teacher=card.querySelector(".teacher-homework-preview"), icon=card.querySelector(".progress-plan-icon");
  let row=card.querySelector(":scope > .precise-plan-row");
  if(!row){row=document.createElement("div");row.className="precise-plan-row";card.append(row)}
@@ -118,6 +119,10 @@ function layoutHomework(card,pencil){
  if(!area){area=document.createElement("div");area.className="precise-homework-area";card.append(area)}
  const items=[own,teacher].filter(Boolean);
  const phoneLandscape=matchMedia("(orientation:landscape) and (max-width:900px)").matches || matchMedia("(orientation:landscape) and (pointer:coarse) and (max-height:600px)").matches;
+ const key=[Math.round(h),dayWidth,phoneLandscape,card.querySelector(".lesson-top")?.textContent,card.querySelector(".room-teacher")?.textContent,own?.dataset.homework,teacher?.dataset.homework].join("|");
+ const cached=homeworkLayoutCache.get(card);
+ if(cached&&cached.key===key&&cached.own===own&&cached.teacher===teacher&&cached.icon===icon&&cached.pencil===pencil&&pencil.parentNode===row&&(!icon||icon.parentNode===row)&&items.every(el=>el.parentNode===(card.dataset.homeworkLayout==="full"?area:row)))return;
+ homeworkLayoutCache.set(card,{key,own,teacher,icon,pencil});
  const headerBottom=Math.max(...Array.from(card.children).filter(el=>el.matches(".lesson-top,.room-teacher,.teacher,.subject")&&el.getClientRects().length&&getComputedStyle(el).position!=="absolute").map(el=>el.offsetTop+el.offsetHeight),0);
  const available=card.clientHeight-headerBottom-29-3;
  const width=card.clientWidth-10;
@@ -148,6 +153,7 @@ function layout(){
   const top=header.offsetTop+header.offsetHeight+5;
   const bottom=matchMedia("(orientation:portrait)").matches?30:5;
   const height=day.clientHeight-top-bottom;if(height<=0)continue;
+  const dayWidth=day.clientWidth;
   let grid=day.querySelector(":scope > .precise-grid");
   if(!grid){grid=document.createElement("div");grid.className="precise-grid";grid.setAttribute("aria-hidden","true");for(let h=9;h<=15;h++){const l=document.createElement("i");l.style.top=((h*60-495)/465*100)+"%";grid.append(l);const label=document.createElement("span");label.className="hour-label";label.textContent=String(h).padStart(2,"0");label.style.top=l.style.top;grid.append(label)}const l=document.createElement("i");l.className="now";grid.append(l);day.append(grid)}
   grid.style.top=top+"px";grid.style.height=height+"px";
@@ -161,7 +167,7 @@ function layout(){
    let badge=card.querySelector(":scope > .precise-exam-label");
    const label=card.classList.contains("personal-assessment-lesson")?"Annen vurdering":card.classList.contains("exam-teacher")?"Prøve":card.classList.contains("exam-student")?"Prøve (elevsatt)":card.classList.contains("exam-lesson")?"Prøve":"";
    if(label){if(!badge){badge=document.createElement("span");badge.className="precise-exam-label";card.querySelector(".lesson-top").after(badge)}if(badge.textContent!==label)badge.textContent=label}else if(badge)badge.remove();
-   layoutHomework(card,b);
+   layoutHomework(card,b,h,dayWidth);
 
   }
  }
@@ -169,7 +175,7 @@ function layout(){
 const weeksRoot=document.querySelector(".weeks");
 const mutationOptions={childList:true,subtree:true,attributes:true,attributeFilter:["class"]};
 let queued=false;function queue(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;mutationObserver.disconnect();try{layout()}finally{mutationObserver.observe(weeksRoot,mutationOptions)}})}
-const mutationObserver=new MutationObserver(queue);mutationObserver.observe(weeksRoot,mutationOptions);
+const mutationObserver=new MutationObserver(records=>{if(records.some(r=>r.type==="childList"||r.target.matches?.(".day,.lesson,.weeks,.room-teacher,.teacher,.lesson-top")))queue()});mutationObserver.observe(weeksRoot,mutationOptions);
 window.addEventListener("resize",queue);
 window.visualViewport?.addEventListener("resize",queue);
 window.addEventListener("pageshow",queue);
