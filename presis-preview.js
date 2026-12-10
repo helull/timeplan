@@ -222,6 +222,18 @@ html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.preci
 html.presis-preview body .day>.lesson[data-precise] .precise-plan-row{pointer-events:none!important}
 html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview,.progress-plan-icon){pointer-events:auto!important}
 `;
+revealStyle.textContent+=`
+/* Keep the hit area stable: moving the hovered element itself can cancel hover. */
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):is(:hover,:active){
+ transform:none!important;
+ translate:none!important;
+ box-shadow:inset 0 2px 4px rgba(0,0,0,.45)!important;
+ filter:brightness(.88)!important;
+}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):is(:hover,:active) > *{
+ transform:translateY(2px)!important;
+}
+`;
 document.head.append(revealStyle);
 function revealHomework(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
