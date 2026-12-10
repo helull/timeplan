@@ -132,6 +132,8 @@ function layout(){
    let row=card.querySelector(":scope > .precise-plan-row");
    const icon=card.querySelector(".progress-plan-icon"), teacher=card.querySelector(".teacher-homework-preview");
    const own=card.querySelector(".lesson-homework-preview");
+   const twoLines=h>=113;
+   if(card.classList.contains("homework-two-lines")!==twoLines)card.classList.toggle("homework-two-lines",twoLines);
    const tall=h>=90&&!matchMedia("(orientation:landscape) and (max-width:900px)").matches;
    if(card.classList.contains("homework-tall")!==tall)card.classList.toggle("homework-tall",tall);
    if(icon||teacher||own){
@@ -283,6 +285,18 @@ html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-t
 html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
  max-height:34px!important;
 }
+}
+`;
+revealStyle.textContent+=`
+@media (orientation:portrait), (min-width:901px){
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall:not(.homework-two-lines) .precise-plan-row:has(.lesson-homework-preview):has(.teacher-homework-preview) .teacher-homework-preview{
+ position:absolute!important;inset:auto 47px -24px auto!important;width:19px!important;min-width:19px!important;max-width:19px!important;height:16px!important;max-height:16px!important;padding:0!important;font-size:0!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall:not(.homework-two-lines) .precise-plan-row:has(.lesson-homework-preview):has(.teacher-homework-preview):not(:has(.progress-plan-icon)) .teacher-homework-preview{right:23px!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall:not(.homework-two-lines) .precise-plan-row:has(.lesson-homework-preview):has(.teacher-homework-preview) .teacher-homework-preview::before{
+ content:"▤"!important;display:block!important;position:absolute!important;inset:0!important;font-size:12px!important;line-height:15px!important;text-align:center!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall:not(.homework-two-lines) .precise-plan-row:has(.lesson-homework-preview):has(.teacher-homework-preview) .teacher-homework-preview :is(.homework-excerpt,.homework-inline-link){position:absolute!important;opacity:0!important;pointer-events:none!important}
 }
 `;
 document.head.append(revealStyle);
