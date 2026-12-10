@@ -263,6 +263,28 @@ html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-t
 html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .teacher-homework-preview{flex-shrink:4!important}
 }
 `;
+revealStyle.textContent+=`
+@media (orientation:portrait), (min-width:901px){
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row{
+ inset:36px 5px 29px 5px!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
+ box-sizing:border-box!important;flex:0 0 auto!important;min-height:0!important;
+ line-height:14px!important;padding:2px 4px!important;
+ max-height:calc(round(down, max(14px, (var(--ph) - 76px) / 2), 14px) + 6px)!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row:not(:has(.lesson-homework-preview)):has(.teacher-homework-preview) .teacher-homework-preview,
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row:not(:has(.teacher-homework-preview)):has(.lesson-homework-preview) .lesson-homework-preview{
+ max-height:calc(round(down, max(14px, var(--ph) - 76px), 14px) + 6px)!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .progress-plan-icon{bottom:-26px!important;right:23px!important}
+}
+@media (orientation:portrait){
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
+ max-height:34px!important;
+}
+}
+`;
 document.head.append(revealStyle);
 function revealHomework(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
