@@ -197,6 +197,20 @@ html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-t
 html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .progress-plan-icon{position:absolute!important;inset:auto 23px 0 auto!important}
 }
 `;
+revealStyle.textContent+=`
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
+ border:1px solid rgba(255,255,255,.65)!important;
+ box-shadow:0 2px 0 rgba(0,0,0,.38),0 3px 4px rgba(0,0,0,.25)!important;
+ cursor:pointer!important;pointer-events:auto!important;
+ transition:transform .1s ease,box-shadow .1s ease!important;
+}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row .lesson-homework-preview{background:linear-gradient(#edf6ff,#bfd8ed)!important}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row .teacher-homework-preview{background:linear-gradient(#fff7d5,#f1d98a)!important}
+@media(hover:hover) and (pointer:fine){
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):hover{transform:translateY(2px)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)!important}
+}
+html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):active{transform:translateY(2px)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.22)!important}
+`;
 document.head.append(revealStyle);
 function revealHomework(){
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
