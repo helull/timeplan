@@ -124,7 +124,7 @@ function layout(){
    const b=card.querySelector(".homework-button[data-start-time]"),t=card.querySelector(".time");if(!b||!t)continue;
    if(!card.dataset.preciseEnd){const times=t.textContent.match(/\d{1,2}:\d{2}/g);if(!times||times.length<2)continue;card.dataset.preciseEnd=times[1];t.textContent=times[0]}
    const start=minutes(b.dataset.startTime),end=minutes(card.dataset.preciseEnd);if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||start<495||end>960)continue;
-   const h=(end-start)/465*height;card.dataset.precise="1";card.style.setProperty("--pt",(top+(start-495)/465*height)+"px");card.style.setProperty("--ph",h+"px");const n=Number([...card.classList].find(c=>/^color-\d+$/.test(c))?.split("-")[1]||1);card.style.setProperty("--pc","linear-gradient(135deg,"+(colors[(n-1)%10]||colors[0])+","+(dark[(n-1)%10]||dark[0])+")");const small=h<90 || matchMedia("(orientation:landscape) and (max-width:900px)").matches;if(card.classList.contains("precise-small")!==small)card.classList.toggle("precise-small",small);
+   const h=(end-start)/465*height;card.dataset.precise="1";card.style.setProperty("--pt",(top+(start-495)/465*height)+"px");card.style.setProperty("--ph",h+"px");const n=Number([...card.classList].find(c=>/^color-\d+$/.test(c))?.split("-")[1]||1);card.style.setProperty("--pc","linear-gradient(135deg,"+(colors[(n-1)%10]||colors[0])+","+(dark[(n-1)%10]||dark[0])+")");const small=h<65 || matchMedia("(orientation:landscape) and (max-width:900px)").matches;if(card.classList.contains("precise-small")!==small)card.classList.toggle("precise-small",small);
    const room=card.querySelector(".room"), time=card.querySelector(".lesson-top .time");if(room&&time&&room.parentNode!==time.parentNode)time.before(room);
    let badge=card.querySelector(":scope > .precise-exam-label");
    const label=card.classList.contains("personal-assessment-lesson")?"Annen vurdering":card.classList.contains("exam-teacher")?"Prøve":card.classList.contains("exam-student")?"Prøve (elevsatt)":card.classList.contains("exam-lesson")?"Prøve":"";
@@ -132,7 +132,7 @@ function layout(){
    let row=card.querySelector(":scope > .precise-plan-row");
    const icon=card.querySelector(".progress-plan-icon"), teacher=card.querySelector(".teacher-homework-preview");
    const own=card.querySelector(".lesson-homework-preview");
-   const tall=h>=120&&!small;
+   const tall=h>=105&&!matchMedia("(orientation:landscape) and (max-width:900px)").matches;
    if(card.classList.contains("homework-tall")!==tall)card.classList.toggle("homework-tall",tall);
    if(icon||teacher||own){
     if(!row){row=document.createElement("div");row.className="precise-plan-row";card.append(row)}
@@ -232,6 +232,20 @@ html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesso
 }
 html.presis-preview body .day>.lesson[data-precise] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview):is(:hover,:active) > *{
  transform:translateY(2px)!important;
+}
+`;
+revealStyle.textContent+=`
+@media (orientation:portrait), (min-width:901px){
+html.presis-preview.homework-revealed body .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){flex:1 1 0!important;opacity:1!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
+ flex:0 1 auto!important;width:100%!important;min-height:18px!important;max-height:none!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .teacher-homework-preview{flex-shrink:4!important}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .homework-excerpt{
+ display:inline!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;
+}
+html.presis-preview.homework-revealed body .day>.lesson[data-precise].homework-tall .precise-plan-row .progress-plan-icon{right:0!important}
 }
 `;
 document.head.append(revealStyle);
