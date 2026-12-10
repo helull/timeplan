@@ -95,42 +95,20 @@ html.presis-preview body .day>.lesson[data-precise].precise-small .lesson-homewo
  transform:translateY(2px)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.20)!important;
 }
 </style>
-<style id="adaptive-homework-layout">
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout] .precise-plan-row{
- position:absolute!important;left:5px!important;right:4px!important;bottom:3px!important;top:auto!important;max-width:none!important;margin:0!important;display:flex!important;justify-content:flex-end!important;align-items:center!important;gap:5px!important;height:20px!important;min-height:20px!important;
+<style id="portrait-tall-homework-layout">
+@media(orientation:portrait){
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row{
+ left:5px!important;right:28px!important;max-width:none!important;justify-content:flex-start!important;
 }
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout] .precise-plan-row :is(.progress-plan-icon,.homework-button){
- position:relative!important;inset:auto!important;margin:0!important;flex:0 0 20px!important;pointer-events:auto!important;
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small) .precise-plan-row .progress-plan-icon{margin-left:auto!important}
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small):has(.precise-plan-row) > .lesson-homework-preview{
+ position:absolute!important;left:5px!important;bottom:32px!important;margin:0!important;
 }
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout] .precise-homework-area{
- position:absolute;left:5px;right:5px;bottom:29px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;overflow:hidden;pointer-events:none;
+html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.precise-plan-row)) > .lesson-homework-preview{
+ position:absolute!important;left:5px!important;bottom:3px!important;margin:0!important;
 }
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="full"] .precise-homework-area :is(.lesson-homework-preview,.teacher-homework-preview){
- position:relative!important;inset:auto!important;max-width:100%!important;width:fit-content!important;margin:0!important;padding:2px 4px!important;white-space:normal!important;overflow-wrap:anywhere;line-height:16px!important;max-height:calc(var(--homework-lines,1)*16px + 6px)!important;box-sizing:border-box;overflow:hidden!important;flex:none!important;
 }
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="full"] .precise-homework-area .homework-excerpt{white-space:normal!important;overflow-wrap:anywhere}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
- position:relative!important;inset:auto!important;min-width:0!important;max-width:none!important;width:auto!important;margin:0!important;flex:0 1 auto!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;align-self:center!important;
-}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="icons"] .precise-plan-row :is(.lesson-homework-preview,.teacher-homework-preview){
- position:relative!important;inset:auto!important;margin:0!important;flex:0 0 19px!important;width:19px!important;min-width:19px!important;max-width:19px!important;height:16px!important;align-self:center!important;
-}
-
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row{justify-content:flex-start!important}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row .progress-plan-icon{margin-left:auto!important}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row:not(:has(.progress-plan-icon)) .homework-button{margin-left:auto!important}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="full"] .precise-homework-area{gap:3px}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="full"] .precise-homework-area :is(.lesson-homework-preview,.teacher-homework-preview){display:block!important;white-space:normal!important}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="full"] .precise-homework-area .homework-excerpt{display:inline!important;white-space:normal!important;overflow:visible!important}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row > .progress-plan-icon{margin-left:auto!important}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row:not(:has(.progress-plan-icon)) > .homework-button{margin-left:auto!important}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout] .precise-plan-row > .progress-plan-icon{position:relative!important}
-/* Flex spacer avoids inline !important margins on the progress icon. */
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row::after{content:"";flex:1 1 0;order:1;min-width:0}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row > .progress-plan-icon{order:2}
-html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"] .precise-plan-row > .homework-button{order:3}
 </style>
-
 </head>
 <body>
 <button class="menu-button" id="menuButton" type="button">☰</button>
@@ -165,7 +143,7 @@ html.presis-preview body .day>.lesson[data-precise][data-homework-layout="short"
 <script defer src="sveipeveiledning.js"></script>
 <script defer src="./installApp.js"></script>
 <script type="module">
-if(new URLSearchParams(location.search).get("presis")!=="0") import("./presis-preview.js?v=20261210-adaptive-homework4");
+if(new URLSearchParams(location.search).get("presis")!=="0") import("./presis-preview.js?v=20261130-1");
 </script>
 <script type="module">
 if(new URLSearchParams(location.search).get("privat")!=="0") import("./privat/integration.js?v=20261210-continuouspress");
