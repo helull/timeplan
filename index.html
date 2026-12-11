@@ -125,6 +125,17 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
  }
 }
 </style>
+<style id="startup-ring-style">
+#loadingOverlay .progress{position:absolute!important;opacity:0!important;pointer-events:none!important}
+#startupRing{width:76px;height:76px;position:relative;flex:none}
+#startupRing svg{width:100%;height:100%;display:block}
+#startupRingValue{position:absolute;inset:0;display:grid;place-items:center;font:600 19px system-ui;color:#365577}
+#startupRingArc{transition:stroke-dasharray .18s ease}
+@media(prefers-reduced-motion:reduce){#startupRingArc{transition:none}}
+#startupDiagnostics{position:fixed;bottom:12px;right:12px;z-index:100002;background:#fff;color:#23344d;border:1px solid #cbd5e1;border-radius:10px;padding:10px 14px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;font:13px system-ui;box-shadow:0 4px 20px #0002}
+#startupDiagnostics summary{cursor:pointer;font-weight:600}
+#startupDiagnostics pre{white-space:pre-wrap;font:12px monospace}
+</style>
 </head>
 <body>
 <button class="menu-button" id="menuButton" type="button">☰</button>
@@ -143,6 +154,7 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
       <div class="swipe-guide-instruction swipe-guide-instruction-v">Sveip opp eller ned <small>for å bytte uke</small></div>
     </div>
     <div id="loadingText">Laster timeplanen …</div>
+    <div id="startupRing" role="progressbar" aria-label="Anslått fremdrift" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="#d6e3f4" stroke-width="5"/><circle id="startupRingArc" cx="40" cy="40" r="34" fill="none" stroke="#438c76" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 40 40)"/></svg><span id="startupRingValue">0 %</span></div>
     <div class="progress"><div id="progressBar"></div></div>
   </div>
 </div>
@@ -153,6 +165,28 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
   <span class="dot"></span>
   <span class="dot"></span>
 </div>
+<script>
+(()=>{try{
+ const ring=document.getElementById('startupRing'),arc=document.getElementById('startupRingArc'),value=document.getElementById('startupRingValue'),overlay=document.getElementById('loadingOverlay');
+ const debug=new URLSearchParams(location.search).get('diagnostikk')==='1';
+ const stages={modules:[15,'Programfiler og moduler'],identity:[30,'Identitetskontroll'],device:[40,'Enhetsoppslag'],profile:[48,'Elevprofil'],profileDone:[49,'Profilbehandling'],holidays:[55,'Ferier'],assessments:[65,'Tentamener og blokkprøver'],weeks:[68,'Oppbygging av uker'],registration:[75,'Registreringskontroll'],extras:[87,'Lekser, prøver og blokkfag (parallelt)'],schedule:[95,'Timeplanoppslag'],ready:[100,'Tegning av timeplan']};
+ const marks=[];let last=0,done=false,ready=false;
+ function report(){
+  if(!debug)return;
+  const rows=marks.map((m,i)=>({fase:m.label,ms:Math.round(m.t-(i?marks[i-1].t:0)),total:Math.round(m.t)}));
+  const total=marks.at(-1)?.t||performance.now();
+  let history=[];try{history=JSON.parse(localStorage.getItem('timeplanStartupDiagnosticsV1')||'[]');if(!Array.isArray(history))history=[];history=[...history.slice(-9),{total:Math.round(total),ready:marks.find(m=>m.name==='ready')?.t||null,rows}];localStorage.setItem('timeplanStartupDiagnosticsV1',JSON.stringify(history))}catch(_){}
+  console.table(rows);
+  const panel=document.createElement('details');panel.id='startupDiagnostics';panel.open=true;
+  const summary=document.createElement('summary');summary.textContent='Oppstart: '+(total/1000).toFixed(2)+' s';panel.append(summary);
+  const pre=document.createElement('pre');pre.textContent=rows.map(r=>r.fase+': '+r.ms+' ms (Σ '+r.total+' ms)').join('\n')+'\n\nSiste målinger: '+history.map(h=>(h.total/1000).toFixed(2)+' s').join(' · ');panel.append(pre);
+  const close=document.createElement('button');close.type='button';close.textContent='Lukk';close.onclick=()=>panel.remove();panel.append(close);document.body.append(panel);
+ }
+ window.timeplanStartupMark=name=>{try{if(done||ready||!stages[name])return;const [p,label]=stages[name];if(p<=last)return;last=p;marks.push({name,label,t:performance.now()});arc.setAttribute('stroke-dasharray',p+' 100');value.textContent=p+' %';ring.setAttribute('aria-valuenow',p);if(name==='ready')ready=true;}catch(_){}};
+ const observer=new MutationObserver(()=>{try{if(done||!(overlay.hidden||overlay.style.display==='none'||overlay.classList.contains('swipe-guide-done')))return;done=true;observer.disconnect();marks.push({name:'overlay',label:ready?'Ventetid til lasteskjerm skjules':'Lasteskjerm skjult før klar',t:performance.now()});report()}catch(_){}});
+ observer.observe(overlay,{attributes:true,attributeFilter:['class','hidden','style']});
+}catch(_){}})();
+</script>
 <script type="module" src="app.js"></script>
 <script type="module" src="quickMenu.js?v=20261209-halfpress"></script>
 <script defer src="modalClose.js"></script>
