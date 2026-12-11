@@ -224,6 +224,19 @@ if (identity && ["teacher", "admin"].includes(identity.role) && !identity.teache
 if (!identity) identity = await signInStudent();
 startupMark('identity');
 if (identity.role === "student") {
+    if ((matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) && document.cookie.split("; ").includes("timeplan_install_trial=1")) {
+        try {
+            await (await import("./installTransfer.js?v=trial1")).redeemInstallTransfer();
+        } catch(error) {
+            console.error("Installasjonsoverføring mislyktes",error);
+            const overlay=document.getElementById("loadingOverlay");
+            if(overlay){overlay.hidden=true;overlay.style.display="none";}
+            const dialog=document.createElement("dialog");
+            dialog.innerHTML="<h2>Elevprofilen ble ikke overført</h2><p>Ikke registrer deg på nytt. Fjern den nye appen fra Hjem-skjermen og prøv igjen fra Safari.</p>";
+            document.body.append(dialog);dialog.addEventListener("cancel",e=>e.preventDefault());dialog.showModal();
+            throw error;
+        }
+    }
     await redeemStudentPairing();
     const profileId = await resolveStudentId();
     startupMark('device');
