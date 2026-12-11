@@ -331,8 +331,8 @@ if (trigger) {
             return;
         }
         changingClass = true;
+        close();
         classStatus.textContent = 'Bytter timeplan …';
-        renderClassChoices();
         try {
             if (newClassId === '__teacher_view__') {
                 const data=await showScheduleView('teacher');
@@ -413,6 +413,7 @@ if (trigger) {
         } catch (error) {
             console.error('Kunne ikke bytte klasse:', error);
             classStatus.textContent = 'Kunne ikke bytte timeplan';
+            if (classPanel.hidden) alert('Kunne ikke bytte timeplan. Prøv igjen.');
         } finally {
             changingClass = false;
             if (!classPanel.hidden) renderClassChoices();
