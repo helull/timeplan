@@ -400,7 +400,11 @@ if (trigger) {
                 ], {duration:650,easing:'ease-out'});
                 document.querySelectorAll('.week.active .lesson').forEach(card => {
                     const day = Number(card.closest('.day')?.dataset.day || 1);
-                    card.animate?.([{opacity:.3},{opacity:1}], {
+                    // The precise layout forces opacity:1!important.
+                    // Animate an independent composited filter instead, preserving that rule.
+                    const base = getComputedStyle(card).filter;
+                    const prefix = base === 'none' ? '' : base + ' ';
+                    card.animate?.([{filter:prefix+'opacity(0.3)'},{filter:prefix+'opacity(1)'}], {
                         duration:450,delay:Math.max(0,Math.min(4,day-1))*45,
                         easing:'ease-out',fill:'backwards'
                     });
