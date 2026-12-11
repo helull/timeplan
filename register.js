@@ -26,7 +26,7 @@ from "./studentService.js";
 import {
     loadClasses
 }
-from "./classService.js";
+from "./classService.js?v=20261211-login3";
 
 import {
     teacherExists
@@ -39,6 +39,9 @@ import {
 from "./teacher.js";
 
 export async function showRegister() {
+    if(document.getElementById("registerScreen")) return;
+    const overlay = document.getElementById("loadingOverlay");
+    if(overlay){overlay.hidden=true;overlay.style.display="none";overlay.style.pointerEvents="none";}
 
     document.body.insertAdjacentHTML(
 
