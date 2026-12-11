@@ -97,6 +97,8 @@ import {
 }
 from "./render.js";
 
+// Observational startup telemetry; never required for application logic.
+function startupMark(name){try{window.timeplanStartupMark?.(name)}catch(_){}}
 let currentWeek = 0;
 let currentDay = 0;
 
@@ -168,7 +170,7 @@ window.addEventListener("schedule:exam-data-changed", (event) => {
 });
 
 export function currentScheduleView(){return isTeacher() ? (localStorage.getItem("scheduleView") || "class") : "class";}
-function signalScheduleReady(){document.body.dataset.scheduleReady="true";window.dispatchEvent(new Event("schedule-ready"));}
+function signalScheduleReady(){startupMark('ready');document.body.dataset.scheduleReady="true";window.dispatchEvent(new Event("schedule-ready"));}
 export async function showScheduleView(view,force=false){
  const request=++viewRequest;
  if (!isTeacher()) view="class";
@@ -181,6 +183,7 @@ export async function showScheduleView(view,force=false){
      if(record?.link?.status!=="bekreftet") {view="class";}
      else {
      const data=await loadTeacherSchedule(id,force);
+     startupMark('schedule');
      if(request!==viewRequest)return;
      localStorage.setItem("scheduleView","teacher");
      renderSchedule({className:"",lessons:data.lessons},...sharedMaps,{teacherView:true});
@@ -192,6 +195,7 @@ export async function showScheduleView(view,force=false){
  }
  const classId=localStorage.getItem("classId")||"1STA";
  const schedule=await loadSchedule(classId);
+ startupMark('schedule');
  if(request!==viewRequest)return;
  schedule.className=classId;
  localStorage.setItem("scheduleView","class");
@@ -202,6 +206,7 @@ export async function showScheduleView(view,force=false){
 
 
 // Restore identity before any Firestore reads or privileged UI.
+startupMark('modules');
 let identity = await verifiedIdentity();
 if (identity?.role === "unassigned") {
     localStorage.removeItem("teacherId");
@@ -217,9 +222,11 @@ if (identity && ["teacher", "admin"].includes(identity.role) && !identity.teache
     identity = null;
 }
 if (!identity) identity = await signInStudent();
+startupMark('identity');
 if (identity.role === "student") {
     await redeemStudentPairing();
     const profileId = await resolveStudentId();
+    startupMark('device');
     localStorage.removeItem("teacherId");
     localStorage.setItem("userType", "student");
     if (localStorage.getItem("studentId") !== profileId) {
@@ -229,6 +236,7 @@ if (identity.role === "student") {
         localStorage.removeItem("lessonIds");
     }
     const profile = await getDoc(doc(db, "students", profileId));
+    startupMark('profile');
     if (profile.exists()) {
         localStorage.setItem("studentId", profileId);
         localStorage.setItem("studentName", profile.data().name);
@@ -242,14 +250,17 @@ if (identity.role === "student") {
     localStorage.removeItem("studentName");
     localStorage.removeItem("lessonIds");
 }
+startupMark('profileDone');
 initializeTeacherMode();
 await initializeRenderHolidays();
+startupMark('holidays');
 
 const [tentamens, blockExams] = await Promise.all([
     loadTentamens(),
     loadAllBlockExams()
 ]);
 
+startupMark('assessments');
 console.log("Block exams fra Firestore:", blockExams);
 
 const todayPosition =
@@ -264,6 +275,7 @@ generateWeeks(
     todayPosition.week
 );
 
+startupMark('weeks');
 currentWeek =
     todayPosition.week - 1;
 
@@ -721,9 +733,11 @@ const classId =
         "classId"
     );
 
+startupMark('registration');
 const [homeworkMap,teacherHomeworkMap,examMap,studentBlockCourseMap] = await Promise.all([
  loadAllHomework(),loadAllTeacherHomework(),loadAllExamFlags(),loadStudentsBlockCourseMap()
 ]);
+startupMark('extras');
 sharedMaps=[homeworkMap,teacherHomeworkMap,examMap,blockExams,tentamens,studentBlockCourseMap];
 try {
   // Vis klassetimeplanen først, uansett om navnekoblingen mangler.
