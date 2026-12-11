@@ -101,6 +101,22 @@ from "./render.js";
 // Local startup measurements, no profile data.
 const startupRun={started:Date.now(),steps:[]};
 function saveStartupRun(){try{let h=JSON.parse(localStorage.getItem("timeplanStartupRunsV2")||"[]");if(!Array.isArray(h))h=[];h=h.filter(x=>x.started!==startupRun.started);h.push(startupRun);localStorage.setItem("timeplanStartupRunsV2",JSON.stringify(h.slice(-20)));}catch(_){}}
+// Best-effort anonymous diagnostics, isolated from timeplan data.
+const diagnosticEndpoint="https://th60-f50e3-default-rtdb.europe-west1.firebasedatabase.app/timeplanStartupDiagnostics/v1/";
+const diagnosticPlatform=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"iOS":/Android/.test(navigator.userAgent)?"Android":"PC/annet";
+startupRun.platform=diagnosticPlatform;
+startupRun.mode=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true?"app":"nettleser";
+startupRun.id=crypto.randomUUID();
+function sendStartupDiagnostic(run){
+    if(!run.id||!run.platform)return;
+    const steps=run.steps.map(({name,start,state,ms})=>({name,start,state,...(Number.isFinite(ms)?{ms}:{})}));
+    const payload={started:run.started,platform:run.platform,mode:run.mode,steps,readyMs:run.readyMs??null,completed:run.readyMs!=null};
+    fetch(diagnosticEndpoint+run.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"omit",keepalive:true}).catch(()=>{});
+}
+function sendPreviousStartupDiagnostics(){try{const runs=JSON.parse(localStorage.getItem("timeplanStartupRunsV2")||"[]");for(const run of runs.slice(-5)){if(run.id!==startupRun.id&&(run.readyMs==null||run.readyMs>=5000))sendStartupDiagnostic(run);}}catch(_){}}
+setTimeout(sendPreviousStartupDiagnostics,0);
+setTimeout(()=>{if(startupRun.readyMs==null)sendStartupDiagnostic(startupRun);},5000);
+setTimeout(()=>{if(startupRun.readyMs==null)sendStartupDiagnostic(startupRun);},15000);
 async function measureStartup(name,fn){const step={name,start:Math.round(performance.now()),state:"venter"};startupRun.steps.push(step);saveStartupRun();try{const result=await fn();step.state="ok";return result;}catch(e){step.state="feil";step.code=String(e.code||"error");throw e;}finally{step.ms=Math.round(performance.now()-step.start);saveStartupRun();}}
 function startupMark(name){try{window.timeplanStartupMark?.(name)}catch(_){}}
 let currentWeek = 0;
@@ -174,7 +190,7 @@ window.addEventListener("schedule:exam-data-changed", (event) => {
 });
 
 export function currentScheduleView(){return isTeacher() ? (localStorage.getItem("scheduleView") || "class") : "class";}
-function signalScheduleReady(){startupRun.readyMs=Math.round(performance.now());saveStartupRun();startupMark('ready');document.body.dataset.scheduleReady="true";window.dispatchEvent(new Event("schedule-ready"));}
+function signalScheduleReady(){startupRun.readyMs=Math.round(performance.now());saveStartupRun();if(startupRun.readyMs>=5000||Math.random()<0.05)setTimeout(()=>sendStartupDiagnostic(startupRun),0);startupMark('ready');document.body.dataset.scheduleReady="true";window.dispatchEvent(new Event("schedule-ready"));}
 export async function showScheduleView(view,force=false){
  const request=++viewRequest;
  if (!isTeacher()) view="class";
