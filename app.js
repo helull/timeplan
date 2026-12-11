@@ -1,4 +1,3 @@
-import {redeemInstallTransfer} from "./installTransfer.js";
 import {resolveStudentId,redeemStudentPairing} from "./studentPairing.js";
 import { waitForTeacherApproval } from "./pendingTeacher.js";
 import { verifiedIdentity, signInStudent, signOutSecurely } from "./secureAuth.js";
@@ -225,7 +224,6 @@ if (identity && ["teacher", "admin"].includes(identity.role) && !identity.teache
 if (!identity) identity = await signInStudent();
 startupMark('identity');
 if (identity.role === "student") {
-    await redeemInstallTransfer();
     await redeemStudentPairing();
     const profileId = await resolveStudentId();
     startupMark('device');
