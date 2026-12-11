@@ -124,6 +124,14 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
   z-index:299;
  }
 }
+@media (orientation: landscape) and (min-width: 901px) {
+ body[data-schedule-ready="true"].teacher-schedule-selector-active:has(#quickClass:not([hidden])):not(.private-dialog-open):not(.quick-display-menu-open):not(:has(.register-screen:not([hidden])))::after {
+  content:"";position:fixed;top:10px;right:60px;width:calc(90px + var(--class-fade-extra, 24px));height:56px;
+  background:linear-gradient(90deg, rgba(242,242,250,0), #f2f2fa 65%);
+  mask-image:linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);
+  pointer-events:none;z-index:299;
+ }
+}
 </style>
 <style id="startup-ring-style">
 #loadingOverlay .progress{position:absolute!important;opacity:0!important;pointer-events:none!important}
@@ -206,7 +214,7 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
 }catch(_){}})();
 </script>
 <script type="module" src="app.js"></script>
-<script type="module" src="quickMenu.js?v=20261209-halfpress"></script>
+<script type="module" src="quickMenu.js?v=20261211-class-fade"></script>
 <script defer src="modalClose.js"></script>
 <script defer src="sveipeveiledning.js?v=20261211-trace13"></script>
 <script defer src="./installApp.js"></script>
