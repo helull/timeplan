@@ -171,6 +171,8 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
  const debug=new URLSearchParams(location.search).get('diagnostikk')==='1';
  const stages={modules:[15,'Programfiler og moduler'],identity:[30,'Identitetskontroll'],device:[40,'Enhetsoppslag'],profile:[48,'Elevprofil'],profileDone:[49,'Profilbehandling'],holidays:[55,'Ferier'],assessments:[65,'Tentamener og blokkprøver'],weeks:[68,'Oppbygging av uker'],registration:[75,'Registreringskontroll'],extras:[87,'Lekser, prøver og blokkfag (parallelt)'],schedule:[95,'Timeplanoppslag'],ready:[100,'Tegning av timeplan']};
  const marks=[];let last=0,done=false,ready=false;
+ const traceLabels={guideLoaded:'Lasteskjermens JS startet',readyReceived:'Klarsignal mottatt',frame1:'Første rAF',frame2:'Andre rAF',fadeStart:'Uttoning startet',hideTimer:'Skjuletimer kjørt'};
+ window.timeplanStartupTrace=name=>{try{if(debug&&!done&&traceLabels[name])marks.push({name,label:traceLabels[name],t:performance.now()})}catch(_){}};
  function report(){
   if(!debug)return;
   const rows=marks.map((m,i)=>({fase:m.label,ms:Math.round(m.t-(i?marks[i-1].t:0)),total:Math.round(m.t)}));
@@ -178,7 +180,7 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
   let history=[];try{history=JSON.parse(localStorage.getItem('timeplanStartupDiagnosticsV1')||'[]');if(!Array.isArray(history))history=[];history=[...history.slice(-9),{total:Math.round(total),ready:marks.find(m=>m.name==='ready')?.t||null,rows}];localStorage.setItem('timeplanStartupDiagnosticsV1',JSON.stringify(history))}catch(_){}
   console.table(rows);
   const panel=document.createElement('details');panel.id='startupDiagnostics';panel.open=true;
-  const summary=document.createElement('summary');summary.textContent='Oppstart: '+(total/1000).toFixed(2)+' s';panel.append(summary);
+  const summary=document.createElement('summary');summary.textContent='Diagnostikk 1.3 · Oppstart: '+(total/1000).toFixed(2)+' s';panel.append(summary);
   const pre=document.createElement('pre');pre.textContent=rows.map(r=>r.fase+': '+r.ms+' ms (Σ '+r.total+' ms)').join('\n')+'\n\nSiste målinger: '+history.map(h=>(h.total/1000).toFixed(2)+' s').join(' · ');panel.append(pre);
   const close=document.createElement('button');close.type='button';close.textContent='Lukk';close.onclick=()=>panel.remove();panel.append(close);document.body.append(panel);
  }
@@ -197,7 +199,7 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
 <script type="module" src="app.js"></script>
 <script type="module" src="quickMenu.js?v=20261209-halfpress"></script>
 <script defer src="modalClose.js"></script>
-<script defer src="sveipeveiledning.js?v=20261211-ready"></script>
+<script defer src="sveipeveiledning.js?v=20261211-trace13"></script>
 <script defer src="./installApp.js"></script>
 <script type="module">
 if(new URLSearchParams(location.search).get("presis")!=="0") import("./presis-preview.js?v=20261210-icon-fallback");
