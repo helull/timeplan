@@ -26,7 +26,8 @@ export async function loadClasses() {
 
             id: doc.id,
 
-            ...doc.data()
+            ...doc.data(),
+            name: String(doc.data().name || doc.id)
 
         });
 
@@ -34,8 +35,8 @@ export async function loadClasses() {
 
     result.sort(
         (a,b)=>
-        a.name.localeCompare(
-            b.name
+        String(a.name || a.id).localeCompare(
+            String(b.name || b.id)
         )
     );
 
