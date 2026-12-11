@@ -41,14 +41,18 @@
   }
 
   const started = performance.now();
+  const trace = (name) => { try { window.timeplanStartupTrace?.(name); } catch (_) {} };
+  trace('guideLoaded');
   let finished = false, queued = false, timer = null;
   function finish() {
     if (finished) return;
     finished = true;
     clearInterval(timer);
     window.removeEventListener('schedule-ready', onReady);
+    trace('fadeStart');
     overlay.classList.add('swipe-guide-done');
     setTimeout(() => {
+      trace('hideTimer');
       overlay.hidden = true;
       overlay.style.display = 'none';
     }, 280);
@@ -56,7 +60,8 @@
   function onReady() {
     if (finished || queued) return;
     queued = true;
-    requestAnimationFrame(() => requestAnimationFrame(finish));
+    trace('readyReceived');
+    requestAnimationFrame(() => { trace('frame1'); requestAnimationFrame(() => { trace('frame2'); finish(); }); });
   }
   function check() {
     if (finished) return;
