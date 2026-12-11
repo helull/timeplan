@@ -125,7 +125,7 @@ const classId =
 
                 <button id="pairStudentDevice">Koble til en annen enhet</button>
                 <button id="studentDeviceCount">Mine tilknyttede enheter</button>
-                <button id="installTimeplan">Installer Min Timeplan</button>
+                <button id="installTimeplan">Installer som app</button>
                 <button id="logoutUserFromTools">
                     Logg ut
                 </button>
