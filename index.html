@@ -213,7 +213,12 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
 
 }catch(_){}})();
 </script>
-<script type="module" src="app.js?v=20261211-installtrial1"></script>
+<script>
+if(new URLSearchParams(location.search).get("diagnostikk")==="1"){
+const button=document.createElement("button");button.textContent="Oppstartshistorikk";button.style.cssText="position:fixed;bottom:12px;right:12px;z-index:100000;padding:10px;background:#17365d;color:white;border:0;border-radius:8px";
+button.onclick=()=>{const d=document.createElement("dialog");d.style.cssText="width:min(90vw,650px);max-height:85vh;overflow:auto";const p=document.createElement("pre");p.style.whiteSpace="pre-wrap";let runs=[];try{runs=JSON.parse(localStorage.getItem("timeplanStartupRunsV2")||"[]")}catch{}p.textContent=runs.slice().reverse().map(r=>new Date(r.started).toLocaleString("nb-NO")+" | "+(r.readyMs==null?"Ikke fullført":r.readyMs+" ms")+"\n"+r.steps.map(x=>x.name+": "+(x.ms==null?"venter / avbrutt":x.ms+" ms")+" ("+x.state+")").join("\n")).join("\n\n")||"Ingen målinger ennå.";const close=document.createElement("button");close.textContent="Lukk";close.onclick=()=>d.close();d.append(close,p);document.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();};document.body.append(button);}
+</script>
+<script type="module" src="app.js?v=20261212-diagnostics2"></script>
 <script type="module" src="quickMenu.js?v=20261211-class-wave3"></script>
 <script defer src="modalClose.js"></script>
 <script defer src="sveipeveiledning.js?v=20261211-trace13"></script>
