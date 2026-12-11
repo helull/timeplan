@@ -183,14 +183,21 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
   const close=document.createElement('button');close.type='button';close.textContent='Lukk';close.onclick=()=>panel.remove();panel.append(close);document.body.append(panel);
  }
  window.timeplanStartupMark=name=>{try{if(done||ready||!stages[name])return;const [p,label]=stages[name];if(p<=last)return;last=p;marks.push({name,label,t:performance.now()});arc.setAttribute('stroke-dasharray',p+' 100');value.textContent=p+' %';ring.setAttribute('aria-valuenow',p);if(name==='ready')ready=true;}catch(_){}};
- const observer=new MutationObserver(()=>{try{if(done||!(overlay.hidden||overlay.style.display==='none'||overlay.classList.contains('swipe-guide-done')))return;done=true;observer.disconnect();marks.push({name:'overlay',label:ready?'Ventetid til lasteskjerm skjules':'Lasteskjerm skjult før klar',t:performance.now()});report()}catch(_){}});
+ let hiddenAt=null;
+ function finishReport(){if(done||!ready||hiddenAt===null)return;done=true;observer.disconnect();report();}
+ const observer=new MutationObserver(()=>{try{
+ if(hiddenAt!==null||!(overlay.hidden||overlay.style.display==='none'))return;
+ hiddenAt=performance.now();marks.push({name:'overlay',label:ready?'Uttoning og ventetid til lasteskjerm er skjult':'Lasteskjerm skjult før klar',t:hiddenAt});finishReport();
+ }catch(_){}});
  observer.observe(overlay,{attributes:true,attributeFilter:['class','hidden','style']});
+ window.addEventListener('schedule-ready',()=>{try{finishReport()}catch(_){}});
+
 }catch(_){}})();
 </script>
 <script type="module" src="app.js"></script>
 <script type="module" src="quickMenu.js?v=20261209-halfpress"></script>
 <script defer src="modalClose.js"></script>
-<script defer src="sveipeveiledning.js"></script>
+<script defer src="sveipeveiledning.js?v=20261211-ready"></script>
 <script defer src="./installApp.js"></script>
 <script type="module">
 if(new URLSearchParams(location.search).get("presis")!=="0") import("./presis-preview.js?v=20261210-icon-fallback");
