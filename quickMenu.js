@@ -385,16 +385,27 @@ if (trigger) {
             }
             else {
                 await reloadScheduleForClass(newClassId);
-                if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    document.querySelectorAll('.week.active .lesson').forEach(card => {
-                        card.animate?.([{opacity:.25},{opacity:1}], {duration:240,easing:'ease-out'});
-                    });
-                }
+
             }
             updatePlanButton();
             await refreshLinkedTeacherName();
             updateClassLabel();
             close();
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const label = classButton.querySelector('.quick-class-label');
+                if(label) label.style.display='inline-block';
+                label?.animate?.([
+                    {transform:'scale(1.18)',color:'#ffdc88',textShadow:'0 0 12px #ffdc8870'},
+                    {transform:'scale(1)',color:'',textShadow:'none'}
+                ], {duration:650,easing:'ease-out'});
+                document.querySelectorAll('.week.active .lesson').forEach(card => {
+                    const day = Number(card.closest('.day')?.dataset.day || 1);
+                    card.animate?.([{opacity:.3},{opacity:1}], {
+                        duration:450,delay:Math.max(0,Math.min(4,day-1))*45,
+                        easing:'ease-out',fill:'backwards'
+                    });
+                });
+            }
         } catch (error) {
             console.error('Kunne ikke bytte klasse:', error);
             classStatus.textContent = 'Kunne ikke bytte timeplan';
