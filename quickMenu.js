@@ -192,6 +192,7 @@ if (trigger) {
         const r=trigger.getBoundingClientRect();
         classButton.style.top=Math.round(r.top+(r.height-(matchMedia("(orientation:landscape) and (max-height:550px)").matches?28:32))/2)+'px';
         classButton.style.right=Math.round(document.documentElement.clientWidth-r.left+4)+'px';
+        document.body.style.setProperty('--class-fade-extra',Math.max(0,classButton.offsetWidth-32)+'px');
     }
     window.addEventListener('resize',placeClassButton);
     new ResizeObserver(placeClassButton).observe(trigger);
@@ -382,7 +383,14 @@ if (trigger) {
                     box.append(h,desc,buttons); message.append(box); document.body.append(message);
                 }
             }
-            else await reloadScheduleForClass(newClassId);
+            else {
+                await reloadScheduleForClass(newClassId);
+                if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    document.querySelectorAll('.week.active .lesson').forEach(card => {
+                        card.animate?.([{opacity:.25},{opacity:1}], {duration:240,easing:'ease-out'});
+                    });
+                }
+            }
             updatePlanButton();
             await refreshLinkedTeacherName();
             updateClassLabel();
