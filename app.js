@@ -98,6 +98,10 @@ import {
 from "./render.js";
 
 // Observational startup telemetry; never required for application logic.
+// Local startup measurements, no profile data.
+const startupRun={started:Date.now(),steps:[]};
+function saveStartupRun(){try{let h=JSON.parse(localStorage.getItem("timeplanStartupRunsV2")||"[]");if(!Array.isArray(h))h=[];h=h.filter(x=>x.started!==startupRun.started);h.push(startupRun);localStorage.setItem("timeplanStartupRunsV2",JSON.stringify(h.slice(-20)));}catch(_){}}
+async function measureStartup(name,fn){const step={name,start:Math.round(performance.now()),state:"venter"};startupRun.steps.push(step);saveStartupRun();try{const result=await fn();step.state="ok";return result;}catch(e){step.state="feil";step.code=String(e.code||"error");throw e;}finally{step.ms=Math.round(performance.now()-step.start);saveStartupRun();}}
 function startupMark(name){try{window.timeplanStartupMark?.(name)}catch(_){}}
 let currentWeek = 0;
 let currentDay = 0;
@@ -170,7 +174,7 @@ window.addEventListener("schedule:exam-data-changed", (event) => {
 });
 
 export function currentScheduleView(){return isTeacher() ? (localStorage.getItem("scheduleView") || "class") : "class";}
-function signalScheduleReady(){startupMark('ready');document.body.dataset.scheduleReady="true";window.dispatchEvent(new Event("schedule-ready"));}
+function signalScheduleReady(){startupRun.readyMs=Math.round(performance.now());saveStartupRun();startupMark('ready');document.body.dataset.scheduleReady="true";window.dispatchEvent(new Event("schedule-ready"));}
 export async function showScheduleView(view,force=false){
  const request=++viewRequest;
  if (!isTeacher()) view="class";
@@ -194,7 +198,7 @@ export async function showScheduleView(view,force=false){
    }
  }
  const classId=localStorage.getItem("classId")||"1STA";
- const schedule=await loadSchedule(classId);
+ const schedule=await measureStartup('loadSchedule',()=>loadSchedule(classId));
  startupMark('schedule');
  if(request!==viewRequest)return;
  schedule.className=classId;
@@ -265,12 +269,12 @@ if (identity.role === "student") {
 }
 startupMark('profileDone');
 initializeTeacherMode();
-await initializeRenderHolidays();
+await measureStartup("initializeRenderHolidays",()=>initializeRenderHolidays());
 startupMark('holidays');
 
 const [tentamens, blockExams] = await Promise.all([
-    loadTentamens(),
-    loadAllBlockExams()
+    measureStartup("loadTentamens",()=>loadTentamens()),
+    measureStartup("loadAllBlockExams",()=>loadAllBlockExams())
 ]);
 
 startupMark('assessments');
@@ -748,7 +752,7 @@ const classId =
 
 startupMark('registration');
 const [homeworkMap,teacherHomeworkMap,examMap,studentBlockCourseMap] = await Promise.all([
- loadAllHomework(),loadAllTeacherHomework(),loadAllExamFlags(),loadStudentsBlockCourseMap()
+ measureStartup("loadAllHomework",()=>loadAllHomework()),measureStartup("loadAllTeacherHomework",()=>loadAllTeacherHomework()),measureStartup("loadAllExamFlags",()=>loadAllExamFlags()),measureStartup("loadStudentsBlockCourseMap",()=>loadStudentsBlockCourseMap())
 ]);
 startupMark('extras');
 sharedMaps=[homeworkMap,teacherHomeworkMap,examMap,blockExams,tentamens,studentBlockCourseMap];
