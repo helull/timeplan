@@ -1,0 +1,17 @@
+{
+  "id": "./install-test",
+  "name": "Timeplan – installasjonstest",
+  "short_name": "Inst.test",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#17365d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
