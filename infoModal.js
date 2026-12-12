@@ -37,6 +37,11 @@ Admin:
 Innspill/Ris/Ros? Kontakt Helge Ullern, -> helgeul@afk.no
 `;
 
+// REDIGER VERSJONSINFORMASJONEN HER, UAVHENGIG AV INFORMASJONSTEKSTEN.
+const VERSJONSTEKST =
+`Produksjon F · 12.12.2026
+Mer stabil oppstart og databasekommunikasjon (Long Polling).`;
+
 let previousFocus = null;
 let keyHandler = null;
 
@@ -53,9 +58,10 @@ export function openInfoModal() {
           <h2 id="timeplanInfoTitle">Informasjon</h2>
           <button id="timeplanInfoClose" class="timeplan-info-close" type="button" aria-label="Avslutt" title="Avslutt">✕</button>
         </header>
-        <div class="timeplan-info-body" id="timeplanInfoBody"></div>
+        <div class="timeplan-info-body" id="timeplanInfoBody"><div id="timeplanInfoText"></div><div id="timeplanVersionText" style="margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:.9em;white-space:pre-wrap"></div></div>
       </section>`;
-    overlay.querySelector('#timeplanInfoBody').textContent = INFORMASJONSTEKST;
+    overlay.querySelector('#timeplanInfoText').textContent = INFORMASJONSTEKST;
+    overlay.querySelector('#timeplanVersionText').textContent = VERSJONSTEKST;
     document.body.appendChild(overlay);
     const close = () => {
         document.removeEventListener('keydown', keyHandler);
