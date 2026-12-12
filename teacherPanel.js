@@ -315,6 +315,7 @@ export async function openAdminPanel() {
                 <button id="adminToggleTeacherNames" data-admin-menu-only style="display:${isAdmin() ? "" : "none"}">Vis/skjul lærer</button>
                 <button id="adminToggleRooms" data-admin-menu-only style="display:${isAdmin() ? "" : "none"}">Vis/skjul rom</button>
 
+                <button id="installTimeplanTeacher">Installer som app</button>
                 <button id="logoutUser">
                     Logg ut
                 </button>
@@ -343,7 +344,11 @@ export async function openAdminPanel() {
         `
     );
 
-document.getElementById("approveTeachers")?.addEventListener("click",()=>{if(isAdmin()) window.location.assign("/timeplan/admin.html");});
+const teacherInstallButton=document.getElementById("installTimeplanTeacher");
+    if(window.isTimeplanInstalled?.()) teacherInstallButton?.remove();
+    else teacherInstallButton?.addEventListener("click",()=>window.installTimeplan?.());
+
+    document.getElementById("approveTeachers")?.addEventListener("click",()=>{if(isAdmin()) window.location.assign("/timeplan/admin.html");});
     document.getElementById("closeAdminAbout")?.addEventListener("click",()=>{document.getElementById("adminModal")?.remove();import("./infoModal.js").then(m=>m.openInfoModal());});
     document
     .getElementById(
