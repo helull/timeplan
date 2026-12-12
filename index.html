@@ -193,7 +193,7 @@ html.presis-preview .day>.lesson[data-precise]:not(.precise-small):not(:has(.pre
   let history=[];try{history=JSON.parse(localStorage.getItem('timeplanStartupDiagnosticsV1')||'[]');if(!Array.isArray(history))history=[];history=[...history.slice(-9),{total:Math.round(total),ready:marks.find(m=>m.name==='ready')?.t||null,rows}];localStorage.setItem('timeplanStartupDiagnosticsV1',JSON.stringify(history))}catch(_){}
   console.table(rows);
   const panel=document.createElement('details');panel.id='startupDiagnostics';panel.open=true;
-  const summary=document.createElement('summary');summary.textContent='Diagnostikk 1.6'+(testMode==='4'?' · Test E':testMode==='3'?' · Test D':testMode==='2'?' · Test C':testMode==='1'?' · Original':testMode==='0'?' · Test B':' · Produksjon E')+' · Oppstart: '+(total/1000).toFixed(2)+' s';panel.append(summary);
+  const summary=document.createElement('summary');summary.textContent='Diagnostikk 1.7'+(testMode==='4'?' · Test E':testMode==='3'?' · Test D':testMode==='2'?' · Test C':testMode==='1'?' · Original':testMode==='0'?' · Test B':' · Produksjon F')+' · Oppstart: '+(total/1000).toFixed(2)+' s';panel.append(summary);
   const columns=document.createElement('div');columns.className='startup-columns';
   const pre=document.createElement('pre');pre.textContent=rows.map(r=>r.fase+': '+r.ms+' ms (Σ '+r.total+' ms)').join('\n');columns.append(pre);
   const extra=document.createElement('pre');extra.textContent='Siste målinger:\n'+history.map(h=>(h.total/1000).toFixed(2)+' s').join(' · ');
