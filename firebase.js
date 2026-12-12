@@ -1,7 +1,7 @@
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
 
-import { getFirestore, initializeFirestore }
+import { initializeFirestore }
 from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
 
 import {
@@ -25,9 +25,7 @@ const app =
     initializeApp(firebaseConfig);
 
 export const db =
-    new URLSearchParams(location.search).get("longpoll") === "1"
-        ? initializeFirestore(app, { experimentalForceLongPolling: true })
-        : getFirestore(app);
+    initializeFirestore(app, { experimentalForceLongPolling: true });
 
 export const auth =
     getAuth(app);
