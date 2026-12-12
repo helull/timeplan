@@ -99,7 +99,7 @@ from "./render.js";
 
 // Observational startup telemetry; never required for application logic.
 // Local startup measurements, no profile data.
-const startupRun={started:Date.now(),steps:[],version:new URLSearchParams(location.search).get("longpoll")==="1"?"20261212-F-longpoll":"20261212-single-module-diag4"};
+const startupRun={started:Date.now(),steps:[],version:"20261212-production-F-longpoll"};
 function saveStartupRun(){try{let h=JSON.parse(localStorage.getItem("timeplanStartupRunsV2")||"[]");if(!Array.isArray(h))h=[];h=h.filter(x=>x.started!==startupRun.started);h.push(startupRun);localStorage.setItem("timeplanStartupRunsV2",JSON.stringify(h.slice(-20)));}catch(_){}}
 // Best-effort anonymous diagnostics, isolated from timeplan data.
 const diagnosticEndpoint="https://th60-f50e3-default-rtdb.europe-west1.firebasedatabase.app/timeplanStartupDiagnostics/v1/";
